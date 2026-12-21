@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Liga LCPC · Decks</title>
+<meta name="description" content="Liga Commander Pré-Con: catálogo de decks precon com pontuação, listas de cartas e comandantes.">
+<meta name="theme-color" content="#0a1120">
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a1120; --bg2:#0e172a; --surface:#131d33; --surface2:#1a2742; --line:#25334f;
+  --text:#e9eef7; --muted:#8c9ab3; --gold:#e8b95a; --gold2:#f6d58a;
+  --good:#00cc66; --bad:#ff4444;
+  --radius:16px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  --serif:'Cinzel',Georgia,'Times New Roman',serif;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.45;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(232,185,90,.10),transparent 60%),radial-gradient(700px 500px at -10% 10%,rgba(70,110,200,.14),transparent 60%);
+  background-attachment:fixed;min-height:100vh}
+body.lock{overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- topo ---------- */
+header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;
+  padding:calc(10px + var(--safe-t)) 14px 10px;background:rgba(10,17,32,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);min-width:0}
+.brand img{height:34px;width:auto;display:block}
+.brand b{font-family:var(--serif);font-size:17px;letter-spacing:.06em;white-space:nowrap}
+.brand b i{font-style:normal;color:var(--gold)}
+.top .sp{flex:1}
+.icon-btn{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--surface);}
+.icon-btn:active{transform:scale(.96)}
+.icon-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- menu ---------- */
+.drawer-bg{position:fixed;inset:0;z-index:40;background:rgba(2,6,14,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-bg.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(82vw,320px);z-index:41;background:var(--bg2);border-left:1px solid var(--line);
+  transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);padding:calc(16px + var(--safe-t)) 14px calc(16px + var(--safe-b));display:flex;flex-direction:column;gap:4px}
+.drawer.on{transform:none}
+.drawer h4{margin:6px 8px 10px;font-family:var(--serif);letter-spacing:.1em;color:var(--gold);font-size:13px;text-transform:uppercase}
+.drawer a{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:12px;text-decoration:none;color:var(--text)}
+.drawer a:hover,.drawer a:active{background:var(--surface)}
+.drawer a.cur{background:var(--surface2);color:var(--gold2);font-weight:600}
+.drawer a small{margin-left:auto;color:var(--muted);font-size:11px}
+.drawer hr{border:0;border-top:1px solid var(--line);margin:8px 4px}
+.drawer .foot{margin-top:auto;color:var(--muted);font-size:12px;padding:8px}
+
+/* ---------- conteúdo ---------- */
+main{max-width:1100px;margin:0 auto;padding:18px 14px calc(40px + var(--safe-b))}
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:20px 18px;margin-bottom:14px;border:1px solid var(--line);
+  background:linear-gradient(135deg,#16233f 0%,#0f1a30 55%,#1b1830 100%)}
+.hero::before{content:"";position:absolute;inset:-40% -20% auto auto;width:360px;height:360px;border-radius:50%;
+  background:radial-gradient(circle,rgba(232,185,90,.28),transparent 65%);animation:drift 12s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-40px,30px) scale(1.1)}}
+.hero .kick{display:flex;align-items:center;gap:8px;color:var(--gold);font-size:11px;letter-spacing:.2em;font-weight:700;text-transform:uppercase}
+.hero .kick::before{content:"";width:22px;height:2px;background:var(--gold)}
+.hero h1{position:relative;font-family:var(--serif);font-size:30px;margin:4px 0 4px;letter-spacing:.04em}
+.hero p{position:relative;margin:0;color:#b6c2d9;max-width:46ch}
+
+.search{position:relative;margin:0 0 10px}
+.search input{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);
+  padding:0 44px 0 44px;font-size:16px;font-family:inherit}
+.search input::placeholder{color:#6f7d97}
+.search svg{position:absolute;left:14px;top:15px;width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round}
+.search .clr{position:absolute;right:6px;top:6px;width:38px;height:38px;border:0;background:transparent;color:var(--muted);font-size:22px;display:none}
+.search.has .clr{display:block}
+
+details.filters{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:10px}
+details.filters>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;font-weight:600}
+details.filters>summary::-webkit-details-marker{display:none}
+details.filters>summary .badge{background:var(--gold);color:#241a05;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700}
+details.filters>summary .chev{margin-left:auto;transition:transform .2s;color:var(--muted)}
+details.filters[open]>summary .chev{transform:rotate(180deg)}
+.fbody{padding:0 14px 14px;display:grid;gap:14px}
+.fl{display:grid;gap:6px}
+.fl>label,.fl>span.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+select{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--text);padding:0 12px;font-size:15px;font-family:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#241a05;font-weight:700}
+.chip.pipchip{padding:6px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.chip.pipchip.on{box-shadow:0 0 0 3px rgba(232,185,90,.55);background:var(--bg2)}
+.chip.pipchip:not(.on){opacity:.55}
+.linkbtn{background:none;border:0;color:var(--gold);padding:6px 0;text-align:left;font-weight:600}
+
+.count{color:var(--muted);font-size:13px;margin:6px 2px 14px}
+
+/* ---------- carrosséis ---------- */
+.rail-title{display:flex;align-items:center;gap:8px;margin:22px 2px 10px;font-family:var(--serif);letter-spacing:.08em;font-size:15px;text-transform:uppercase;color:var(--gold2)}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;margin:0 -14px;padding-left:14px;padding-right:14px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+@media(min-width:640px){.rail{margin:0;padding-left:0;padding-right:0}}
+.rail .card{flex:0 0 74%;max-width:300px;scroll-snap-align:start}
+
+/* ---------- cards ---------- */
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{position:relative;display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  background:var(--surface);aspect-ratio:16/10;padding:0;isolation:isolate;transition:transform .15s,border-color .15s}
+.card:hover{border-color:#3a4d75;transform:translateY(-2px)}
+.card:active{transform:scale(.985)}
+.card .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;background:linear-gradient(135deg,#1c2b4a,#2a1f3f)}
+.card .shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(7,12,24,.15) 0%,rgba(7,12,24,.25) 35%,rgba(7,12,24,.92) 100%)}
+.card .rank{position:absolute;top:10px;left:10px;background:rgba(7,12,24,.75);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:3px 9px;font-weight:700;font-size:13px;backdrop-filter:blur(4px)}
+.card .taken{position:absolute;top:10px;right:10px;background:rgba(232,185,90,.92);color:#241a05;border-radius:99px;padding:3px 10px;font-weight:700;font-size:11px;letter-spacing:.03em}
+.card .info{position:absolute;left:0;right:0;bottom:0;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:end}
+.card h3{margin:0;font-size:17px;line-height:1.2;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.7);grid-column:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .cmd{grid-column:1;color:#c3cde0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .pips{grid-column:1;margin-top:4px;display:flex;gap:3px}
+.card .score{grid-column:2;grid-row:1/4;text-align:right;align-self:end}
+.card .score b{display:block;font-size:30px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 10px rgba(0,0,0,.8)}
+.card .score span{font-size:11px;color:#b7c2d8;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- símbolos de mana ---------- */
+.pip{display:inline-grid;place-items:center;width:1.25em;height:1.25em;border-radius:50%;font-size:12px;font-weight:700;line-height:1;vertical-align:-.28em;
+  background:#9aa3b2;color:#10151f;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.pip.W{background:#f4eecf;color:#2b2616}.pip.U{background:#3d86c9;color:#fff}.pip.B{background:#3a3342;color:#e7dff1;box-shadow:inset 0 0 0 1px #6b5f7b}
+.pip.R{background:#d8533f;color:#fff}.pip.G{background:#3d9b60;color:#fff}.pip.C{background:#bcc0c8;color:#1d2230}
+.pip.big{width:30px;height:30px;font-size:15px}
+.mana{white-space:nowrap}.mana .pip{margin-left:2px}
+
+/* ---------- skeleton / estados ---------- */
+.skel{aspect-ratio:16/10;border-radius:var(--radius);background:linear-gradient(100deg,var(--surface) 30%,var(--surface2) 50%,var(--surface) 70%);background-size:200% 100%;animation:sh 1.3s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.msg{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:20px;text-align:center;color:#c3cde0}
+.msg b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
+.msg button{margin-top:12px;border:0;background:var(--gold);color:#241a05;font-weight:700;border-radius:12px;padding:11px 20px}
+.sentinel{height:60px}
+
+/* ---------- modal do deck ---------- */
+.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;display:none}
+.sheet.on{display:block;animation:up .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.sheet .bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safe-t)) 12px 10px;background:rgba(10,17,32,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.sheet .bar h2{margin:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.sheet .inner{max-width:860px;margin:0 auto;padding-bottom:calc(40px + var(--safe-b))}
+.dhero{position:relative;aspect-ratio:16/9;max-height:340px;width:100%;overflow:hidden}
+.dhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,17,32,.05),rgba(10,17,32,.55) 60%,var(--bg) 100%)}
+.dhead{position:relative;margin-top:-54px;z-index:1;padding:0 16px}
+.dhead h1{font-family:var(--serif);font-size:26px;line-height:1.15;margin:0 0 4px;letter-spacing:.02em}
+.dhead .sub{color:#b6c2d9}
+.dhead .pips{display:flex;gap:5px;margin:10px 0}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 16px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.kpi span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.kpi b{font-size:21px;font-variant-numeric:tabular-nums}
+.who{margin:12px 16px 0;padding:10px 14px;border-radius:14px;background:rgba(232,185,90,.1);border:1px solid rgba(232,185,90,.35);color:var(--gold2);font-size:14px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 16px 0}
+.btn{height:48px;border-radius:13px;border:1px solid var(--line);background:var(--surface);font-weight:600}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#241a05}
+.seg{display:grid;grid-template-columns:1fr 1fr;margin:18px 16px 4px;padding:4px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.seg button{height:42px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:600}
+.seg button.on{background:var(--surface2);color:var(--text)}
+.blk{margin:14px 16px 0}
+.blk h5{margin:0 0 6px;font-family:var(--serif);letter-spacing:.08em;color:var(--gold);font-size:13px;text-transform:uppercase;display:flex;justify-content:space-between}
+.blk h5 span{color:var(--muted);font-family:var(--sans)}
+.row{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid rgba(37,51,79,.6);background:transparent;text-align:left;padding:10px 4px;min-height:44px}
+.row:active{background:var(--surface)}
+.row .q{color:var(--gold);font-weight:700;width:28px;font-variant-numeric:tabular-nums}
+.row .n{flex:1;min-width:0;overflow-wrap:anywhere}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 16px 0}
+@media(min-width:640px){.gal{grid-template-columns:repeat(5,1fr)}}
+.gal button{position:relative;border:0;padding:0;background:var(--surface);border-radius:8px;aspect-ratio:488/680;overflow:hidden}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal i{position:absolute;right:4px;bottom:4px;background:rgba(7,12,24,.85);border-radius:8px;padding:1px 7px;font-size:12px;font-style:normal;font-weight:700}
+.loadbox{margin:30px 16px;color:var(--muted);text-align:center}
+
+/* ---------- visualizador de carta ---------- */
+.viewer{position:fixed;inset:0;z-index:60;background:#03070f;display:none;flex-direction:column;align-items:center;padding:calc(12px + var(--safe-t)) 14px calc(14px + var(--safe-b));overflow-y:auto}
+.viewer.on{display:flex}
+.viewer .vtop{width:100%;max-width:520px;display:flex;align-items:center;gap:10px}
+.viewer .vtop h3{flex:1;margin:0;font-family:var(--serif);font-size:16px;letter-spacing:.03em}
+.viewer .img{width:min(100%,420px);aspect-ratio:488/680;margin:14px 0 10px;border-radius:4.5%;overflow:hidden;background:var(--surface);box-shadow:0 20px 60px rgba(0,0,0,.6);touch-action:pan-y}
+.viewer .img img{width:100%;height:100%;display:block;object-fit:cover}
+.viewer .nav{width:100%;max-width:420px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.viewer .nav span{color:var(--muted);font-variant-numeric:tabular-nums}
+.viewer details{width:100%;max-width:420px;margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.viewer summary{padding:13px 14px;font-weight:600;cursor:pointer}
+.viewer .oracle{padding:0 14px 14px;color:#d3dbea;white-space:pre-line}
+.viewer .oracle em{display:block;color:var(--gold2);font-style:normal;font-weight:600;margin-bottom:6px}
+
+footer{max-width:1100px;margin:10px auto 0;padding:0 14px calc(30px + var(--safe-b));color:var(--muted);font-size:12px;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translate(-50%,20px);z-index:80;background:#fff;color:#0a1120;padding:11px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:.2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#" aria-label="Liga LCPC - início">
+    <img src="logo.png" alt="" onerror="this.style.display='none'">
+    <b>LIGA <i>LCPC</i></b>
+  </a>
+  <span class="sp"></span>
+  <button class="icon-btn" id="btnSearch" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <button class="icon-btn" id="btnMenu" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+
+<div class="drawer-bg" id="drawerBg"></div>
+<nav class="drawer" id="drawer" aria-label="Menu principal">
+  <h4>Liga LCPC</h4>
+  <a href="#" class="cur">Decks</a>
+  <a id="lnkStats" href="#" target="_blank" rel="noopener">Statistics <small>app atual ↗</small></a>
+  <a id="lnkJog" href="#" target="_blank" rel="noopener">Jogadores <small>app atual ↗</small></a>
+  <a id="lnkTor" href="#" target="_blank" rel="noopener">Torneios <small>app atual ↗</small></a>
+  <hr>
+  <a id="lnkAdm" href="#" target="_blank" rel="noopener">Administrador <small>↗</small></a>
+  <div class="foot">Estas telas serão migradas para este site aos poucos. Até lá, os links abrem o app atual.</div>
+</nav>
+
+<main>
+  <section class="hero">
+    <div class="kick">Catálogo</div>
+    <h1>Decks Precon</h1>
+    <p>Todos os precons da liga com pontuação da análise, comandantes e lista completa de cartas.</p>
+  </section>
+
+  <div class="search" id="searchBox">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Buscar deck, comandante, coleção…" aria-label="Buscar deck, comandante ou coleção">
+    <button class="clr" id="qClr" aria-label="Limpar busca">×</button>
+  </div>
+
+  <details class="filters" id="filters">
+    <summary>Filtros e ordem <span class="badge" id="fBadge" hidden>0</span><span class="chev">▾</span></summary>
+    <div class="fbody">
+      <div class="fl"><label for="sort">Ordenar por</label>
+        <select id="sort">
+          <option value="pts_desc">Pontuação (maior)</option>
+          <option value="pts_asc">Pontuação (menor)</option>
+          <option value="new">Lançamento (mais novo)</option>
+          <option value="old">Lançamento (mais antigo)</option>
+          <option value="az">Alfabético (A–Z)</option>
+          <option value="za">Alfabético (Z–A)</option>
+        </select></div>
+      <div class="fl"><span class="lbl">Cores do comandante</span><div class="chips" id="colorChips"></div></div>
+      <div class="fl"><label for="setSel">Coleção</label><select id="setSel"><option value="">Todas</option></select></div>
+      <div class="fl"><span class="lbl">Disponibilidade</span>
+        <div class="chips" id="availChips">
+          <button class="chip on" data-v="">Todos</button>
+          <button class="chip" data-v="free">Livres</button>
+          <button class="chip" data-v="taken">Já escolhidos</button>
+        </div></div>
+      <button class="linkbtn" id="clearF">Limpar filtros</button>
+    </div>
+  </details>
+
+  <div class="count" id="count" aria-live="polite"></div>
+  <div id="rails"></div>
+  <div id="list"><div class="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
+  <div class="sentinel" id="sentinel"></div>
+</main>
+
+<footer>
+  Criado por Suíno Divino · Imagens e dados de cartas: <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>.<br>
+  Conteúdo de fã, não oficial e não aprovado pela Wizards of the Coast.
+</footer>
+
+<!-- detalhe do deck -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="bar">
+    <button class="icon-btn" id="sheetClose" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <h2 id="sheetTitle"></h2>
+  </div>
+  <div class="inner" id="sheetBody"></div>
+</div>
+
+<!-- visualizador de cartas -->
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Carta">
+  <div class="vtop">
+    <h3 id="vName"></h3>
+    <button class="icon-btn" id="vClose" aria-label="Fechar carta"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="img" id="vImgBox"><img id="vImg" alt=""></div>
+  <div class="nav">
+    <button class="btn" id="vPrev">← Anterior</button>
+    <span id="vPos"></span>
+    <button class="btn" id="vNext">Próximo →</button>
+  </div>
+  <details id="vDet"><summary>Ler habilidades</summary><div class="oracle" id="vOracle"></div></details>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =====================================================================
+   CONFIGURAÇÃO  (a chave abaixo é a chave PÚBLICA "anon"/"publishable".
+   Nunca coloque aqui a service_role / secret.)
+   ===================================================================== */
+const CONFIG = {
+  SUPABASE_URL: "https://qlncoggaocxffsgphtok.supabase.co",
+  SUPABASE_KEY: "sb_publishable_6JL5u9PkDsW-xDWCjwaNRA_BnFNQDLA",
+  APP_URL: "https://liga-lcpc.streamlit.app"
+};
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const ptCollator = new Intl.Collator("pt-BR", {sensitivity: "base"});
+let toastT;
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); }
+
+/* ---------- mana ---------- */
+const COLORS = ["W","U","B","R","G"];
+const COLOR_NAME = {W:"Branco",U:"Azul",B:"Preto",R:"Vermelho",G:"Verde",C:"Incolor"};
+function pipHTML(sym, big){
+  const t = sym.toUpperCase();
+  const letters = t.split("/").filter(x => COLORS.includes(x));
+  let cls = "pip", style = "", txt = t;
+  if (letters.length >= 2){
+    const cc = {W:"#f4eecf",U:"#3d86c9",B:"#3a3342",R:"#d8533f",G:"#3d9b60"};
+    style = ` style="background:linear-gradient(135deg,${cc[letters[0]]} 50%,${cc[letters[1]]} 50%);color:#10151f"`;
+    txt = "";
+  } else if (letters.length === 1){ cls += " " + letters[0]; txt = letters[0]; }
+  else if (t === "C"){ cls += " C"; }
+  if (big) cls += " big";
+  return `<span class="${cls}"${style} title="${esc(COLOR_NAME[letters[0] || (t==="C"?"C":"")] || t)}">${esc(txt)}</span>`;
+}
+function manaHTML(cost){
+  if (!cost) return "";
+  const out = []; String(cost).replace(/\{([^}]+)\}/g, (_, s) => { out.push(pipHTML(s)); });
+  return out.length ? `<span class="mana">${out.join("")}</span>` : "";
+}
+function colorsOf(cmdInfo){
+  const set = new Set();
+  (cmdInfo || []).forEach(c => String(c.mana_cost || "").replace(/\{([^}]+)\}/g, (_, s) => {
+    s.toUpperCase().split("/").forEach(x => { if (COLORS.includes(x)) set.add(x); });
+  }));
+  return COLORS.filter(c => set.has(c));
+}
+
+/* ---------- imagens ---------- */
+function artUrl(u){
+  if (!u) return "";
+  const m = u.match(/cards\.scryfall\.io\/(?:small|normal|large|png|border_crop|art_crop)\/(front|back)\/(.+?)\.(?:jpg|png)/);
+  return m ? `https://cards.scryfall.io/art_crop/${m[1]}/${m[2]}.jpg` : u;
+}
+function smallUrl(u){
+  if (!u) return "";
+  const m = u.match(/cards\.scryfall\.io\/(?:small|normal|large|png|border_crop|art_crop)\/(front|back)\/(.+?)\.(?:jpg|png)/);
+  return m ? `https://cards.scryfall.io/small/${m[1]}/${m[2]}.jpg` : u;
+}
+function imgTag(src, fallback, cls, alt){
+  return `<img ${cls ? `class="${cls}"` : ""} src="${esc(src)}" alt="${esc(alt || "")}" loading="lazy" decoding="async" data-fb="${esc(fallback || "")}" onerror="imgErr(this)">`;
+}
+function imgErr(el){ const fb = el.dataset.fb; if (fb && el.src !== fb){ el.src = fb; el.dataset.fb = ""; } else { el.removeAttribute("src"); el.onerror = null; } }
+
+/* ---------- dados ---------- */
+const state = {
+  decks: [], chosen: {}, avg: null, rankByName: {}, sets: [],
+  q: "", sort: "pts_desc", colors: new Set(), set: "", avail: "",
+  shown: 0, filtered: [],
+  detail: {}, deckPushed: false, cardPushed: false, cardList: [], cur: null
+};
+const PAGE = 18;
+
+function apiHeaders(){
+  const k = CONFIG.SUPABASE_KEY; const h = {apikey: k, Accept: "application/json"};
+  if (!k.startsWith("sb_")) h.Authorization = "Bearer " + k;
+  return h;
+}
+async function api(path){
+  const r = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/${path}`, {headers: apiHeaders()});
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+function prepare(resumo, escolhidos){
+  const decks = (resumo || []).filter(d => !/collector/i.test(d.nome || "")).map(d => {
+    const cmds = Array.isArray(d.comandantes) ? d.comandantes.filter(Boolean) : [];
+    const info = Array.isArray(d.cmd_info) ? d.cmd_info : [];
+    const primary = info.find(i => i.nome === cmds[0]) || info[0] || {};
+    return {
+      nome: d.nome, cmds, set: d.set_nome || "", data: d.data_lancamento || "",
+      pts: d.pontuacao_rank == null ? null : Number(d.pontuacao_rank),
+      total: d.total_cartas || 0, cores: colorsOf(info),
+      art: artUrl(primary.imagem_url), img: primary.imagem_url || "",
+      hay: norm([d.nome, cmds.join(" "), d.set_nome].join(" "))
+    };
+  });
+  const chosen = {};
+  (escolhidos || []).forEach(e => { (chosen[e.nome_deck] = chosen[e.nome_deck] || []).push(e.jogador_nome); });
+  const withPts = decks.filter(d => d.pts != null);
+  state.avg = withPts.length ? withPts.reduce((a, d) => a + d.pts, 0) / withPts.length : null;
+  [...withPts].sort((a, b) => b.pts - a.pts).forEach((d, i) => { state.rankByName[d.nome] = i + 1; });
+  state.decks = decks; state.chosen = chosen;
+  state.sets = [...new Set(decks.map(d => d.set).filter(Boolean))].sort(ptCollator.compare);
+}
+
+function scoreColor(p){
+  if (p == null || state.avg == null) return "#8c9ab3";
+  if (Math.abs(p - state.avg) < 0.01) return "#ffffff";
+  return p > state.avg ? "var(--good)" : "var(--bad)";
+}
+
+/* ---------- filtros / ordem ---------- */
+function applyFilters(){
+  const q = norm(state.q.trim());
+  let r = state.decks.filter(d => {
+    if (q && !q.split(/\s+/).every(w => d.hay.includes(w))) return false;
+    if (state.set && d.set !== state.set) return false;
+    if (state.avail === "free" && state.chosen[d.nome]) return false;
+    if (state.avail === "taken" && !state.chosen[d.nome]) return false;
+    if (state.colors.size){
+      for (const c of state.colors){
+        if (c === "C"){ if (d.cores.length) return false; }
+        else if (!d.cores.includes(c)) return false;
+      }
+    }
+    return true;
+  });
+  const by = {
+    pts_desc: (a, b) => (b.pts ?? -1e9) - (a.pts ?? -1e9),
+    pts_asc:  (a, b) => (a.pts ?? 1e9) - (b.pts ?? 1e9),
+    new: (a, b) => String(b.data).localeCompare(String(a.data)),
+    old: (a, b) => String(a.data).localeCompare(String(b.data)),
+    az: (a, b) => ptCollator.compare(a.nome, b.nome),
+    za: (a, b) => ptCollator.compare(b.nome, a.nome)
+  }[state.sort];
+  r.sort(by);
+  return r;
+}
+function activeFilterCount(){ return (state.colors.size ? 1 : 0) + (state.set ? 1 : 0) + (state.avail ? 1 : 0) + (state.sort !== "pts_desc" ? 1 : 0); }
+
+/* ---------- renderização da lista ---------- */
+function cardHTML(d){
+  const rank = state.rankByName[d.nome];
+  const taken = state.chosen[d.nome];
+  const cmd = d.cmds.join(" · ");
+  const pips = (d.cores.length ? d.cores : ["C"]).map(c => pipHTML(c)).join("");
+  return `<button class="card" data-deck="${esc(d.nome)}" aria-label="${esc(d.nome)}">
+    ${d.art ? imgTag(d.art, d.img, "art", "") : `<span class="art"></span>`}
+    <span class="shade"></span>
+    ${rank ? `<span class="rank">#${rank}</span>` : ""}
+    ${taken ? `<span class="taken">ESCOLHIDO</span>` : ""}
+    <span class="info">
+      <h3>${esc(d.nome)}</h3>
+      <span class="cmd">${esc(cmd)}</span>
+      <span class="pips">${pips}</span>
+      <span class="score">${d.pts != null ? `<b style="color:${scoreColor(d.pts)}">${Math.round(d.pts)}</b><span>pontos</span>` : `<span>sem nota</span>`}</span>
+    </span>
+  </button>`;
+}
+function renderRails(show){
+  const box = $("#rails");
+  if (!show || !state.decks.length){ box.innerHTML = ""; return; }
+  const top = [...state.decks].filter(d => d.pts != null).sort((a, b) => b.pts - a.pts).slice(0, 10);
+  const recent = [...state.decks].sort((a, b) => String(b.data).localeCompare(String(a.data))).slice(0, 10);
+  const rail = (title, arr) => arr.length ? `<div class="rail-title">${title}</div><div class="rail">${arr.map(cardHTML).join("")}</div>` : "";
+  box.innerHTML = rail("★ Maiores pontuações", top) + rail("Lançamentos recentes", recent) + `<div class="rail-title">Todos os decks</div>`;
+}
+function renderList(){
+  state.filtered = applyFilters();
+  state.shown = 0;
+  const n = activeFilterCount();
+  const b = $("#fBadge"); b.hidden = !n; b.textContent = n;
+  const plain = !state.q.trim() && !state.colors.size && !state.set && !state.avail;
+  renderRails(plain);
+  $("#count").textContent = `${state.filtered.length} de ${state.decks.length} precons no catálogo`;
+  const list = $("#list");
+  if (!state.filtered.length){
+    list.innerHTML = `<div class="msg"><b>Nenhum deck encontrado</b>Tente outra busca ou limpe os filtros.</div>`;
+    return;
+  }
+  list.innerHTML = `<div class="grid" id="grid"></div>`;
+  more();
+}
+function more(){
+  const grid = $("#grid"); if (!grid) return;
+  const next = state.filtered.slice(state.shown, state.shown + PAGE);
+  if (!next.length) return;
+  grid.insertAdjacentHTML("beforeend", next.map(cardHTML).join(""));
+  state.shown += next.length;
+}
+new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && state.shown < state.filtered.length) more(); }, {rootMargin: "800px"}).observe($("#sentinel"));
+
+/* ---------- carregamento (cache primeiro, rede depois) ---------- */
+const CK = "lcpc_catalogo_v1";
+function skeletonErr(msg, detail){
+  $("#rails").innerHTML = "";
+  $("#list").innerHTML = `<div class="msg"><b>${esc(msg)}</b>${esc(detail || "")}<br><button id="retry">Tentar de novo</button></div>`;
+  $("#retry").onclick = load;
+}
+async function load(){
+  if (CONFIG.SUPABASE_KEY.startsWith("COLE_AQUI")){
+    skeletonErr("Falta configurar a chave pública", "Edite o início do arquivo index.html e informe a chave anon do Supabase."); return;
+  }
+  let hadCache = false;
+  try {
+    const c = JSON.parse(localStorage.getItem(CK) || "null");
+    if (c && c.resumo && c.resumo.length){ prepare(c.resumo, c.escolhidos); buildFilterUI(); renderList(); route(); hadCache = true; }
+  } catch(e){}
+  try {
+    const [resumo, escolhidos] = await Promise.all([
+      api("v_catalogo_resumo?select=*"),
+      api("v_decks_escolhidos?select=*").catch(() => [])
+    ]);
+    const sig = JSON.stringify([resumo, escolhidos]);
+    let old = ""; try { const c = JSON.parse(localStorage.getItem(CK) || "null"); old = c ? JSON.stringify([c.resumo, c.escolhidos]) : ""; } catch(e){}
+    if (sig !== old){
+      try { localStorage.setItem(CK, JSON.stringify({t: Date.now(), resumo, escolhidos})); } catch(e){}
+      prepare(resumo, escolhidos); buildFilterUI(); renderList(); route();
+    }
+  } catch(e){
+    if (!hadCache) skeletonErr("Não consegui carregar os decks", "Verifique a conexão e tente novamente. (" + e.message + ")");
+  }
+}
+
+/* ---------- UI de filtros ---------- */
+function buildFilterUI(){
+  const cc = $("#colorChips");
+  cc.innerHTML = [...COLORS, "C"].map(c => `<button class="chip pipchip ${state.colors.has(c) ? "on" : ""}" data-c="${c}" aria-label="${COLOR_NAME[c]}" aria-pressed="${state.colors.has(c)}">${pipHTML(c)}</button>`).join("");
+  const sel = $("#setSel");
+  sel.innerHTML = `<option value="">Todas</option>` + state.sets.map(s => `<option ${s === state.set ? "selected" : ""} value="${esc(s)}">${esc(s)}</option>`).join("");
+  $("#sort").value = state.sort;
+  document.querySelectorAll("#availChips .chip").forEach(b => b.classList.toggle("on", b.dataset.v === state.avail));
+}
+$("#colorChips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  const c = b.dataset.c; state.colors.has(c) ? state.colors.delete(c) : state.colors.add(c);
+  if (c === "C" && state.colors.has("C")) COLORS.forEach(x => state.colors.delete(x));
+  if (c !== "C") state.colors.delete("C");
+  buildFilterUI(); renderList();
+});
+$("#availChips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; state.avail = b.dataset.v; buildFilterUI(); renderList(); });
+$("#sort").onchange = e => { state.sort = e.target.value; renderList(); };
+$("#setSel").onchange = e => { state.set = e.target.value; renderList(); };
+$("#clearF").onclick = () => { state.colors.clear(); state.set = ""; state.avail = ""; state.sort = "pts_desc"; state.q = ""; $("#q").value = ""; $("#searchBox").classList.remove("has"); buildFilterUI(); renderList(); };
+let qT; $("#q").addEventListener("input", e => {
+  $("#searchBox").classList.toggle("has", !!e.target.value);
+  clearTimeout(qT); qT = setTimeout(() => { state.q = e.target.value; renderList(); }, 120);
+});
+$("#qClr").onclick = () => { $("#q").value = ""; $("#searchBox").classList.remove("has"); state.q = ""; renderList(); $("#q").focus(); };
+$("#btnSearch").onclick = () => { window.scrollTo({top: $("#searchBox").offsetTop - 80, behavior: "smooth"}); setTimeout(() => $("#q").focus(), 250); };
+
+/* ---------- menu ---------- */
+function menu(on){ $("#drawer").classList.toggle("on", on); $("#drawerBg").classList.toggle("on", on); $("#btnMenu").setAttribute("aria-expanded", on); }
+$("#btnMenu").onclick = () => menu(!$("#drawer").classList.contains("on"));
+$("#drawerBg").onclick = () => menu(false);
+$("#lnkStats").href = $("#lnkJog").href = $("#lnkTor").href = $("#lnkAdm").href = CONFIG.APP_URL;
+
+/* ---------- navegação por hash (o botão voltar do celular funciona) ---------- */
+function readHash(){ const p = new URLSearchParams(location.hash.slice(1)); return {deck: p.get("deck"), card: p.get("card") == null ? null : Number(p.get("card"))}; }
+function hashOf(deck, card){ const p = new URLSearchParams(); if (deck) p.set("deck", deck); if (card != null) p.set("card", card); return "#" + p.toString(); }
+function go(deck, card, replace){
+  const h = deck ? hashOf(deck, card) : location.pathname + location.search;
+  if (replace) history.replaceState(null, "", h); else history.pushState(null, "", h);
+  route();
+}
+window.addEventListener("hashchange", route);
+window.addEventListener("popstate", route);
+
+function route(){
+  const {deck, card} = readHash();
+  if (!deck){ closeSheetUI(); return; }
+  if (!state.decks.length) return; // volta a rodar quando os dados chegarem
+  const d = state.decks.find(x => x.nome === deck);
+  if (!d){ closeSheetUI(); return; }
+  if (state.cur !== deck){ openSheetUI(d); }
+  if (card != null && state.cardList.length && state.cardList[card]) showViewer(card); else hideViewer();
+}
+function closeSheetUI(){ $("#sheet").classList.remove("on"); $("#viewer").classList.remove("on"); document.body.classList.remove("lock"); state.cur = null; }
+
+/* ---------- detalhe do deck ---------- */
+const BLOCKS = [["comandante","Comandante"],["criaturas","Criaturas"],["planeswalkers","Planeswalkers"],["magicas instantaneas","Mágicas Instantâneas"],["feiticos","Feitiços"],["artefatos","Artefatos"],["encantamentos","Encantamentos"],["batalhas","Batalhas"],["terrenos","Terrenos"],["outros","Outros"]];
+function groupCards(cartas){
+  const g = {}; cartas.forEach(c => { const k = norm(c.tipo_bloco || "Outros"); (g[k] = g[k] || []).push(c); });
+  const out = []; const used = new Set();
+  BLOCKS.forEach(([k, label]) => { if (g[k]){ out.push([label, g[k]]); used.add(k); } });
+  Object.keys(g).forEach(k => { if (!used.has(k)) out.push([g[k][0].tipo_bloco || "Outros", g[k]]); });
+  out.forEach(([, arr]) => arr.sort((a, b) => ptCollator.compare(a.nome, b.nome)));
+  return out;
+}
+function deckText(nome, cartas){
+  return `// ${nome}\n\n` + [...cartas].sort((a, b) => ptCollator.compare(a.nome, b.nome)).map(c => `${c.quantidade || 1} ${c.nome}`).join("\n");
+}
+async function openSheetUI(d){
+  state.cur = d.nome; state.cardList = [];
+  const sheet = $("#sheet"); sheet.classList.add("on"); sheet.scrollTop = 0; document.body.classList.add("lock");
+  $("#sheetTitle").textContent = d.nome;
+  const who = state.chosen[d.nome];
+  const rank = state.rankByName[d.nome];
+  $("#sheetBody").innerHTML = `
+    <div class="dhero">${d.art ? imgTag(d.art, d.img, "", "") : ""}</div>
+    <div class="dhead">
+      <h1>${esc(d.nome)}</h1>
+      <div class="sub">${esc(d.cmds.join(" · "))}</div>
+      <div class="pips">${(d.cores.length ? d.cores : ["C"]).map(c => pipHTML(c, true)).join("")}</div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span>Pontuação</span><b style="color:${scoreColor(d.pts)}">${d.pts != null ? Math.round(d.pts) : "—"}</b></div>
+      <div class="kpi"><span>Posição</span><b>${rank ? "#" + rank : "—"}</b></div>
+      <div class="kpi"><span>Média liga</span><b>${state.avg != null ? Math.round(state.avg) : "—"}</b></div>
+    </div>
+    <div class="who">${who ? "Escolhido por: <b>" + esc(who.join(", ")) + "</b>" : "Deck livre: ainda ninguém escolheu."}</div>
+    <div class="loadbox" id="dLoad">Carregando lista de cartas…</div>`;
+  const body = $("#sheetBody");
+  try {
+    let det = state.detail[d.nome];
+    if (!det){
+      const rows = await api(`v_catalogo_detalhe?nome=eq.${encodeURIComponent(d.nome)}&select=cartas`);
+      det = (rows[0] && rows[0].cartas) || []; state.detail[d.nome] = det;
+    }
+    if (state.cur !== d.nome) return;
+    renderDetail(d, det, body);
+  } catch(e){
+    if (state.cur !== d.nome) return;
+    $("#dLoad").innerHTML = `Não consegui carregar a lista (${esc(e.message)}).<br><button class="btn pri" style="padding:0 20px;margin-top:10px" id="dRetry">Tentar de novo</button>`;
+    $("#dRetry").onclick = () => { state.cur = null; openSheetUI(d); };
+  }
+}
+function renderDetail(d, cartas, body){
+  const groups = groupCards(cartas);
+  state.cardList = groups.flatMap(([, arr]) => arr);
+  const idx = new Map(); state.cardList.forEach((c, i) => idx.set(c, i));
+  const total = cartas.reduce((a, c) => a + (c.quantidade || 1), 0);
+  const listHTML = groups.map(([label, arr]) => {
+    const n = arr.reduce((a, c) => a + (c.quantidade || 1), 0);
+    return `<div class="blk"><h5>${esc(label)} <span>${n}</span></h5>` + arr.map(c =>
+      `<button class="row" data-i="${idx.get(c)}"><span class="q">${c.quantidade || 1}x</span><span class="n">${esc(c.nome)}</span>${manaHTML(c.mana_cost)}</button>`).join("") + `</div>`;
+  }).join("");
+  const galHTML = `<div class="gal">` + state.cardList.map((c, i) =>
+    `<button data-i="${i}" aria-label="${esc(c.nome)}">${c.imagem_url ? imgTag(smallUrl(c.imagem_url), c.imagem_url, "", c.nome) : ""}${(c.quantidade || 1) > 1 ? `<i>${c.quantidade}x</i>` : ""}</button>`).join("") + `</div>`;
+  const load = $("#dLoad"); if (load) load.remove();
+  body.insertAdjacentHTML("beforeend", `
+    <div class="acts"><button class="btn pri" id="bDl">Baixar lista (.txt)</button><button class="btn" id="bCp">Copiar lista</button></div>
+    <div class="seg"><button class="on" data-m="list">Lista · ${total}</button><button data-m="gal">Galeria</button></div>
+    <div id="dView">${listHTML}</div>`);
+  const text = deckText(d.nome, cartas);
+  $("#bDl").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], {type: "text/plain;charset=utf-8"}));
+    a.download = d.nome.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "_") + ".txt";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    toast("Lista baixada");
+  };
+  $("#bCp").onclick = async () => {
+    try { await navigator.clipboard.writeText(text); }
+    catch(e){ const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch(_){} t.remove(); }
+    toast("Lista copiada");
+  };
+  body.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+    body.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b));
+    $("#dView").innerHTML = b.dataset.m === "gal" ? galHTML : listHTML;
+  });
+  $("#dView").onclick = e => { const b = e.target.closest("[data-i]"); if (b) openCard(Number(b.dataset.i)); };
+  const {card} = readHash(); if (card != null && state.cardList[card]) showViewer(card);
+}
+$("#sheetClose").onclick = () => { if (state.deckPushed){ state.deckPushed = false; history.back(); } else go(null, null, true); };
+$("#list").addEventListener("click", cardClick); $("#rails").addEventListener("click", cardClick);
+function cardClick(e){ const c = e.target.closest("[data-deck]"); if (!c) return; state.deckPushed = true; go(c.dataset.deck, null, false); }
+
+/* ---------- visualizador ---------- */
+function openCard(i){ state.cardPushed = true; go(state.cur, i, false); }
+function showViewer(i){
+  const c = state.cardList[i]; if (!c) return;
+  const v = $("#viewer"); v.classList.add("on"); v.scrollTop = 0; state.vi = i;
+  $("#vName").textContent = c.nome;
+  const img = $("#vImg"); img.src = c.imagem_url || ""; img.alt = c.nome;
+  $("#vPos").textContent = `${i + 1} / ${state.cardList.length}`;
+  $("#vPrev").disabled = i === 0; $("#vNext").disabled = i === state.cardList.length - 1;
+  $("#vPrev").style.opacity = i === 0 ? .4 : 1; $("#vNext").style.opacity = i === state.cardList.length - 1 ? .4 : 1;
+  const o = $("#vOracle"); o.innerHTML = (c.type_line ? `<em>${esc(c.type_line)}</em>` : "") + esc(c.oracle_text || "Sem texto de habilidades registrado.");
+  $("#vDet").open = false;
+  [i - 1, i + 1].forEach(j => { const n = state.cardList[j]; if (n && n.imagem_url){ const p = new Image(); p.src = n.imagem_url; } });
+}
+function hideViewer(){ $("#viewer").classList.remove("on"); }
+function stepCard(d){ const j = state.vi + d; if (j < 0 || j >= state.cardList.length) return; go(state.cur, j, true); }
+$("#vPrev").onclick = () => stepCard(-1); $("#vNext").onclick = () => stepCard(1);
+$("#vClose").onclick = () => { if (state.cardPushed){ state.cardPushed = false; history.back(); } else go(state.cur, null, true); };
+let tx = null;
+$("#vImgBox").addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, {passive: true});
+$("#vImgBox").addEventListener("touchend", e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) stepCard(dx < 0 ? 1 : -1); });
+document.addEventListener("keydown", e => {
+  if ($("#viewer").classList.contains("on")){
+    if (e.key === "ArrowRight") stepCard(1); else if (e.key === "ArrowLeft") stepCard(-1); else if (e.key === "Escape") $("#vClose").click();
+  } else if (e.key === "Escape" && $("#sheet").classList.contains("on")) $("#sheetClose").click();
+  else if (e.key === "Escape") menu(false);
+});
+
+load();
+</script>
+</body>
+</html>
