@@ -16,15 +16,28 @@ def get_supabase():
     return create_client(st.secrets["supabase"]["url"], st.secrets["supabase"]["key"])
 
 sb = get_supabase()
-sb_admin = create_client(st.secrets["supabase"]["url"], st.secrets["supabase"]["service_key"])
+@st.cache_resource
+def get_supabase_admin():
+    # Usado no servidor para ler/gravar dados (a chave nunca vai para o navegador).
+    # Assim o portal público funciona independente das políticas RLS para visitantes.
+    return create_client(st.secrets["supabase"]["url"], st.secrets["supabase"]["service_key"])
+
+sb_admin = get_supabase_admin()
 
 # --- AUTENTICAÇÃO ---
 def fazer_login(email, senha):
+    """Login restrito ao administrador. Retorna (user, erro)."""
     try:
         resp = sb.auth.sign_in_with_password({"email": email, "password": senha})
-        return resp.user, None
     except Exception as e:
         return None, str(e)
+    if not verificar_admin(resp.user.email):
+        try:
+            sb.auth.sign_out()
+        except Exception:
+            pass
+        return None, "restrito"
+    return resp.user, None
 
 def fazer_logout():
     try:
@@ -37,7 +50,7 @@ def fazer_logout():
 
 def verificar_admin(email):
     try:
-        resultado = sb.table("perfis").select("is_admin").eq("email", email).execute().data
+        resultado = sb_admin.table("perfis").select("is_admin").eq("email", email).execute().data
         if resultado:
             return resultado[0].get("is_admin", False)
     except:
@@ -45,19 +58,7 @@ def verificar_admin(email):
     return False
 
 # --- TELA DE LOGIN ---
-def tela_login():
-    logo_path = None
-    for nome_arquivo in ["logo.jpg", "logo.jpeg", "logo.png", "logo.PNG", "logo.JPG"]:
-        if os.path.exists(nome_arquivo):
-            logo_path = nome_arquivo
-            break
-
-    st.markdown("<br>", unsafe_allow_html=True)
-
-    col_texto, col_form = st.columns([3, 2], gap="large")
-
-    with col_texto:
-        st.markdown("""
+TEXTO_APRESENTACAO = """
 Commander sempre foi mais do que cartas na mesa. É conversa atravessando a partida, jogadas improváveis, alianças que duram três turnos e promessas quebradas no quarto. É competição, claro, mas também é encontro.
 
 Esta liga nasceu com uma proposta simples: colocar as pessoas no centro da experiência.
@@ -77,49 +78,9 @@ Um abraço,<br>
 <strong>Adrian Malta.</strong>
 <br><br>
 <em>Mana, vai!</em>
-""", unsafe_allow_html=True)
+"""
 
-    with col_form:
-        if logo_path:
-            _, col_logo, _ = st.columns([1, 3, 1])
-            with col_logo:
-                st.image(logo_path, use_container_width=True)
-            st.markdown("<br>", unsafe_allow_html=True)
-
-        with st.form("form_login"):
-            email = st.text_input("E-mail", placeholder="seu@email.com")
-            senha = st.text_input("Senha", type="password", placeholder="••••••••")
-            botao = st.form_submit_button("Entrar", use_container_width=True)
-
-            if botao:
-                if not email or not senha:
-                    st.error("Preencha e-mail e senha.")
-                else:
-                    user, erro = fazer_login(email.strip(), senha)
-                    if user:
-                        st.session_state.usuario_logado = user
-                        st.session_state.usuario_email = user.email
-                        st.session_state.is_admin = verificar_admin(user.email)
-                        st.session_state.dados_carregados = False
-                        # Salva token para recuperar sessão após F5 (por usuário, sem conflito)
-                        try:
-                            sessao = sb.auth.get_session()
-                            if sessao and sessao.access_token:
-                                st.session_state.auth_token = sessao.access_token
-                        except:
-                            pass
-                        st.rerun()
-                    else:
-                        st.error("E-mail ou senha incorretos.")
-
-    st.markdown("<br><br>", unsafe_allow_html=True)
-    st.markdown("""
-<div style='text-align:left; color:#444; font-size:12px; padding: 0 20px;'>
-    Criado por <strong>Suíno Divino</strong>
-</div>
-""", unsafe_allow_html=True)
-
-# --- VERIFICAR SE ESTÁ LOGADO ---
+# --- ESTADO DE ACESSO (portal público; só o administrador faz login) ---
 if "usuario_logado" not in st.session_state:
     st.session_state.usuario_logado = None
 if "usuario_email" not in st.session_state:
@@ -127,24 +88,6 @@ if "usuario_email" not in st.session_state:
 if "is_admin" not in st.session_state:
     st.session_state.is_admin = False
 
-# Recupera sessão via token armazenado no session_state (seguro por usuário)
-if not st.session_state.usuario_logado:
-    token = st.session_state.get("auth_token")
-    if token:
-        try:
-            resp = sb.auth.get_user(token)
-            if resp and resp.user:
-                st.session_state.usuario_logado = resp.user
-                st.session_state.usuario_email = resp.user.email
-                st.session_state.is_admin = verificar_admin(resp.user.email)
-        except:
-            st.session_state.auth_token = None
-
-if not st.session_state.usuario_logado:
-    tela_login()
-    st.stop()
-
-# --- A PARTIR DAQUI O USUÁRIO ESTÁ LOGADO ---
 usuario_email = st.session_state.usuario_email
 is_admin = st.session_state.is_admin
 
@@ -155,11 +98,11 @@ def upload_foto(nome_jogador, foto_bytes, extensao="jpg"):
         ext_norm = ext_map.get(extensao, "jpeg")
         ext_arquivo = "jpg" if ext_norm == "jpeg" else ext_norm
         caminho = f"{nome_jogador}.{ext_arquivo}"
-        sb.storage.from_("fotos-jogadores").upload(
+        sb_admin.storage.from_("fotos-jogadores").upload(
             caminho, foto_bytes,
             file_options={"content-type": f"image/{ext_norm}", "upsert": "true"}
         )
-        url = sb.storage.from_("fotos-jogadores").get_public_url(caminho)
+        url = sb_admin.storage.from_("fotos-jogadores").get_public_url(caminho)
         return url
     except Exception as e:
         print(f"Erro ao fazer upload da foto: {e}")
@@ -168,14 +111,14 @@ def upload_foto(nome_jogador, foto_bytes, extensao="jpg"):
 def deletar_foto(nome_jogador):
     for ext in ["jpg", "jpeg", "png"]:
         try:
-            sb.storage.from_("fotos-jogadores").remove([f"{nome_jogador}.{ext}"])
+            sb_admin.storage.from_("fotos-jogadores").remove([f"{nome_jogador}.{ext}"])
         except:
             pass
 
 # --- FUNÇÕES DE LEITURA ---
 def carregar_dados():
     jogadores = {}
-    jogs = sb.table("jogadores").select("*").execute().data
+    jogs = sb_admin.table("jogadores").select("*").execute().data
     for j in jogs:
         jogadores[j["nome"]] = {
             "apelido": j["apelido"] or "",
@@ -184,7 +127,7 @@ def carregar_dados():
             "foto_url": j.get("foto_url", "") or "",
             "decks": {}
         }
-    decks = sb.table("decks").select("*").execute().data
+    decks = sb_admin.table("decks").select("*").execute().data
     for d in decks:
         if d["jogador_nome"] in jogadores:
             jogadores[d["jogador_nome"]]["decks"][d["nome_deck"]] = {
@@ -193,7 +136,7 @@ def carregar_dados():
                 "comandante_adicional": d["comandante_adicional"] or "",
                 "url": d["url"]
             }
-    partidas_raw = sb.table("partidas").select("*").order("id").execute().data
+    partidas_raw = sb_admin.table("partidas").select("*").order("id").execute().data
     if partidas_raw:
         partidas = pd.DataFrame([{
             "ID": p["id"], "Local": p["local"], "Modo": p["modo"],
@@ -205,7 +148,7 @@ def carregar_dados():
 
 @st.cache_data(ttl=3600)
 def carregar_catalogo():
-    dados = sb.table("catalogo_precons").select("id, nome, comandantes, set_nome, data_lancamento, cartas, ranking, pontuacao_rank").execute().data
+    dados = sb_admin.table("catalogo_precons").select("id, nome, comandantes, set_nome, data_lancamento, cartas, ranking, pontuacao_rank").execute().data
     return dados if dados else []
 
 def _cores_mana(mana_cost):
@@ -251,8 +194,92 @@ def construir_mapa_comandantes_catalogo(catalogo):
     return mapa, mapa_deck_cmds_oficiais
 
 def buscar_precon_por_nome(nome_deck):
-    resultado = sb.table("catalogo_precons").select("*").eq("nome", nome_deck).execute().data
+    resultado = sb_admin.table("catalogo_precons").select("*").eq("nome", nome_deck).execute().data
     return resultado[0] if resultado else None
+
+# --- CONTAGEM DE REMOÇÕES / INTERAÇÃO POR DECK ---
+_RE_PONTUAL = [
+    r"destroy target", r"exile target", r"destroy up to (?:one|two|three) target",
+    r"exile up to (?:one|two|three) target",
+    r"deals? \d+ damage to (?:any target|target (?:creature|planeswalker|permanent))",
+    r"deals? x damage to (?:any target|target (?:creature|planeswalker|permanent))",
+    r"target (?:creature|permanent)[^.]*gets? -\d+/-\d+",
+    r"target (?:creature|permanent)[^.]*gets? -x/-x",
+    r"target (?:player|opponent) sacrifices",
+    r"each opponent sacrifices",
+]
+_RE_MASSA = [
+    r"destroy all", r"exile all", r"destroy each",
+    r"exile each (?:creature|nonland|artifact|enchantment|permanent)",
+    r"all creatures get -", r"each creature gets? -",
+    r"deals? \d+ damage to each (?:creature|other creature|non)",
+    r"deals? x damage to each (?:creature|other creature|non)",
+    r"each player sacrifices", r"all other creatures",
+]
+_RE_ANULAR = [r"counter target", r"counter up to", r"counter that spell", r"counter all"]
+_RE_BOUNCE = [
+    r"return target[^.]*to its owner's hand",
+    r"return up to (?:one|two|three) target[^.]*to (?:its|their) owner's hand",
+    r"return (?:all|each)[^.]*to (?:their|its) owners?'? hands?",
+    r"owner puts it (?:on top of|into) their library",
+]
+_RE_EXCLUI = [r"(?:player|opponent)'s graveyard", r"you control",
+              r"from (?:a|your|target player's|their) graveyard", r"from your hand"]
+
+def classificar_carta_remocao(carta):
+    """Classifica uma carta em categorias de remoção/interação por heurística de
+    oracle_text: pontual, massa (wipes), anular (counterspells) e bounce."""
+    tl = (carta.get("type_line") or "").lower()
+    if "land" in tl and "creature" not in tl:
+        return set()
+    txt = (carta.get("oracle_text") or "").lower().replace("\n", " ")
+    if not txt:
+        return set()
+
+    def casa_sem_exclusao(padroes):
+        for p in padroes:
+            m = re.search(p, txt)
+            if not m:
+                continue
+            janela = txt[max(0, m.start() - 5): m.end() + 60]
+            if not any(re.search(e, janela) for e in _RE_EXCLUI):
+                return True
+        return False
+
+    cats = set()
+    if casa_sem_exclusao(_RE_MASSA): cats.add("massa")
+    if casa_sem_exclusao(_RE_PONTUAL): cats.add("pontual")
+    if any(re.search(p, txt) for p in _RE_ANULAR): cats.add("anular")
+    if any(re.search(p, txt) for p in _RE_BOUNCE) and not re.search(r"return target[^.]*card[^.]*(?:to your hand|from)", txt):
+        cats.add("bounce")
+    return cats
+
+@st.cache_data(ttl=3600)
+def contar_remocoes_catalogo(_catalogo):
+    """Retorna lista de dicts por deck com a contagem de cada categoria e as
+    cartas encontradas (para conferência)."""
+    resultado = []
+    for deck in _catalogo:
+        cont = {"pontual": 0, "massa": 0, "anular": 0, "bounce": 0}
+        cartas_enc = {"pontual": [], "massa": [], "anular": [], "bounce": []}
+        total_unicas = 0
+        for carta in (deck.get("cartas") or []):
+            cats = classificar_carta_remocao(carta)
+            if not cats:
+                continue
+            total_unicas += 1
+            qtd = carta.get("quantidade", 1) or 1
+            for c in cats:
+                cont[c] += qtd
+                cartas_enc[c].append(carta.get("nome", "?"))
+        resultado.append({
+            "Deck": deck.get("nome", ""),
+            "Total": total_unicas,
+            "Pontuais": cont["pontual"], "Em massa": cont["massa"],
+            "Anular": cont["anular"], "Devolve pra mão": cont["bounce"],
+            "_cartas": cartas_enc,
+        })
+    return resultado
 
 @st.cache_data(ttl=3600)
 def calcular_media_pontuacao_catalogo():
@@ -281,26 +308,8 @@ def badge_pontuacao(pontuacao, media):
 
 
 # --- FUNÇÕES DE ESCRITA ---
-def criar_conta_jogador(email, senha):
-    """Cria conta de autenticação para o jogador via Admin API."""
-    try:
-        resp = sb_admin.auth.admin.create_user({
-            "email": email,
-            "password": senha,
-            "email_confirm": True
-        })
-        user_id = resp.user.id
-        sb.table("perfis").upsert({
-            "id": user_id,
-            "email": email,
-            "is_admin": False
-        }).execute()
-        return True, None
-    except Exception as e:
-        return False, str(e)
-
 def salvar_jogador(nome, dados):
-    sb.table("jogadores").upsert({
+    sb_admin.table("jogadores").upsert({
         "nome": nome,
         "apelido": dados["apelido"],
         "telefone": dados["telefone"],
@@ -309,7 +318,7 @@ def salvar_jogador(nome, dados):
     }).execute()
 
 def salvar_deck(jogador_nome, nome_deck, info):
-    sb.table("decks").upsert({
+    sb_admin.table("decks").upsert({
         "jogador_nome": jogador_nome,
         "nome_deck": nome_deck,
         "comandante_primario": info["comandante_primario"],
@@ -319,39 +328,39 @@ def salvar_deck(jogador_nome, nome_deck, info):
     }, on_conflict="jogador_nome,nome_deck").execute()
 
 def excluir_deck_db(jogador_nome, nome_deck):
-    sb.table("decks").delete().eq("jogador_nome", jogador_nome).eq("nome_deck", nome_deck).execute()
+    sb_admin.table("decks").delete().eq("jogador_nome", jogador_nome).eq("nome_deck", nome_deck).execute()
 
 def excluir_jogador_db(nome):
     deletar_foto(nome)
-    sb.table("jogadores").delete().eq("nome", nome).execute()
+    sb_admin.table("jogadores").delete().eq("nome", nome).execute()
 
 def salvar_partida(local, modo, qtd_jogadores, detalhes):
-    result = sb.table("partidas").insert({
+    result = sb_admin.table("partidas").insert({
         "local": local, "modo": modo,
         "qtd_jogadores": qtd_jogadores, "detalhes": detalhes
     }).execute()
     return result.data[0]["id"]
 
 def excluir_partida_db(partida_id):
-    sb.table("partidas").delete().eq("id", int(partida_id)).execute()
+    sb_admin.table("partidas").delete().eq("id", int(partida_id)).execute()
 
 # --- FUNÇÕES DE TORNEIOS (SUÍÇO EM MESAS DE 4 + MATA-MATA EM MESAS DE 4) ---
 TAMANHO_MESA = 4
 
 def carregar_torneios():
-    dados = sb.table("torneios").select("*").order("id", desc=True).execute().data
+    dados = sb_admin.table("torneios").select("*").order("id", desc=True).execute().data
     return dados if dados else []
 
 def carregar_participantes_torneio(torneio_id):
-    dados = sb.table("torneio_participantes").select("*").eq("torneio_id", torneio_id).order("id").execute().data
+    dados = sb_admin.table("torneio_participantes").select("*").eq("torneio_id", torneio_id).order("id").execute().data
     return dados if dados else []
 
 def carregar_confrontos_torneio(torneio_id):
-    dados = sb.table("torneio_confrontos").select("*").eq("torneio_id", torneio_id).order("id").execute().data
+    dados = sb_admin.table("torneio_confrontos").select("*").eq("torneio_id", torneio_id).order("id").execute().data
     return dados if dados else []
 
 def criar_torneio(nome, modo_jogo, qtd_classificados, criado_por):
-    resp = sb.table("torneios").insert({
+    resp = sb_admin.table("torneios").insert({
         "nome": nome, "modo_jogo": modo_jogo, "formato": "SUICO_MESAS",
         "qtd_classificados": qtd_classificados,
         "status": "CONFIGURANDO", "criado_por": criado_por
@@ -359,33 +368,33 @@ def criar_torneio(nome, modo_jogo, qtd_classificados, criado_por):
     return resp.data[0]["id"] if resp.data else None
 
 def adicionar_participante_torneio(torneio_id, jogador_nome, deck, comandante):
-    sb.table("torneio_participantes").insert({
+    sb_admin.table("torneio_participantes").insert({
         "torneio_id": torneio_id, "jogador_nome": jogador_nome,
         "deck_escolhido": deck, "comandante_escolhido": comandante
     }).execute()
 
 def excluir_participante_torneio(participante_id):
-    sb.table("torneio_participantes").delete().eq("id", participante_id).execute()
+    sb_admin.table("torneio_participantes").delete().eq("id", participante_id).execute()
 
 def atualizar_status_torneio(torneio_id, status):
-    sb.table("torneios").update({"status": status}).eq("id", torneio_id).execute()
+    sb_admin.table("torneios").update({"status": status}).eq("id", torneio_id).execute()
 
 def criar_confronto(torneio_id, fase, rodada, jogadores_payload):
     """jogadores_payload: lista de dicts {"jogador": nome, "eliminacoes": 0, "wo": False}"""
-    sb.table("torneio_confrontos").insert({
+    sb_admin.table("torneio_confrontos").insert({
         "torneio_id": torneio_id, "fase": fase, "rodada": rodada,
         "jogadores": jogadores_payload, "vencedor": None, "status": "PENDENTE"
     }).execute()
 
 def registrar_resultado_confronto(confronto_id, jogadores_payload, vencedor):
-    sb.table("torneio_confrontos").update({
+    sb_admin.table("torneio_confrontos").update({
         "jogadores": jogadores_payload, "vencedor": vencedor, "status": "CONCLUIDO"
     }).eq("id", confronto_id).execute()
 
 def excluir_torneio(torneio_id):
-    sb.table("torneio_confrontos").delete().eq("torneio_id", torneio_id).execute()
-    sb.table("torneio_participantes").delete().eq("torneio_id", torneio_id).execute()
-    sb.table("torneios").delete().eq("id", torneio_id).execute()
+    sb_admin.table("torneio_confrontos").delete().eq("torneio_id", torneio_id).execute()
+    sb_admin.table("torneio_participantes").delete().eq("torneio_id", torneio_id).execute()
+    sb_admin.table("torneios").delete().eq("id", torneio_id).execute()
 
 def calcular_classificacao_suico(nomes_participantes, confrontos_fase):
     """Calcula a tabela (Pts/V/Elim/J). Vitória = 3 pts. Eliminações servem só
@@ -489,6 +498,91 @@ def gerar_mesas_matamata(jogadores_avancando, tamanho_mesa=TAMANHO_MESA):
     """Divide os classificados em mesas de 4 (chunks sequenciais, preservando o
     seed de força quando a lista já vier ordenada por classificação)."""
     return [jogadores_avancando[i:i + tamanho_mesa] for i in range(0, len(jogadores_avancando), tamanho_mesa)]
+
+def html_chaveamento_mata_mata(confrontos_mm):
+    """Monta o HTML do chaveamento (mesas de 4) a partir dos confrontos de mata-mata."""
+    rodadas_mm = sorted(set(c["rodada"] for c in confrontos_mm))
+    rodada_final_num = max(rodadas_mm) if rodadas_mm else 1
+    labels = ["Final", "Semifinal", "Quartas de Final", "Oitavas de Final"]
+
+    def rotulo(r):
+        dist = rodada_final_num - r
+        return labels[dist] if dist < len(labels) else f"Rodada {r}"
+
+    html = "<div style='display:flex; gap:32px; overflow-x:auto; padding:12px 0;'>"
+    for r in rodadas_mm:
+        confrontos_r = [c for c in confrontos_mm if c["rodada"] == r]
+        html += "<div style='display:flex; flex-direction:column; justify-content:space-around; gap:16px; min-width:230px;'>"
+        html += f"<div style='text-align:center; color:#FFD700; font-weight:bold; font-size:13px; text-transform:uppercase;'>{rotulo(r)}</div>"
+        for c in confrontos_r:
+            nomes_mesa = [info["jogador"] for info in c["jogadores"]]
+            venc = c.get("vencedor")
+            segundo = None
+            if c["status"] == "CONCLUIDO":
+                _, segundo = determinar_avancantes_mesa(c)
+            linhas_html = ""
+            for n in nomes_mesa:
+                if n == venc:
+                    cor, peso, tag = "#FFD700", "bold", " 🥇"
+                elif n == segundo:
+                    cor, peso, tag = "#00CC66", "bold", " 🥈"
+                elif venc:
+                    cor, peso, tag = "#888888", "normal", ""
+                else:
+                    cor, peso, tag = "#FFFFFF", "normal", ""
+                linhas_html += f"<div style='color:{cor}; font-weight:{peso}; font-size:13px;'>{n}{tag}</div>"
+            html += f"<div style='border:1px solid rgba(250,250,250,0.2); border-radius:8px; padding:10px 14px; background-color:rgba(255,255,255,0.03);'>{linhas_html}</div>"
+        html += "</div>"
+    html += "</div>"
+    return html
+
+def exibir_torneio_consulta(torneio, participantes, confrontos):
+    """Visão somente leitura de um torneio, para visitantes do portal."""
+    status = torneio["status"]
+    confrontos_class = [c for c in confrontos if c.get("fase") == "CLASSIFICATORIA"]
+    confrontos_mm = [c for c in confrontos if c.get("fase") == "MATA_MATA"]
+    nomes = [p["jogador_nome"] for p in participantes]
+
+    if status == "FINALIZADO" and confrontos_mm:
+        rodada_final = max(c["rodada"] for c in confrontos_mm)
+        final_c = next((c for c in confrontos_mm if c["rodada"] == rodada_final), None)
+        if final_c and final_c["status"] == "CONCLUIDO":
+            campeao, vice = determinar_avancantes_mesa(final_c)
+            st.success(f"🏆 Campeão: **{campeao}** · 🥈 Vice: **{vice}**")
+
+    if confrontos_mm:
+        st.markdown("### Chaveamento")
+        st.markdown(html_chaveamento_mata_mata(confrontos_mm), unsafe_allow_html=True)
+        st.caption("🥇 vencedor da mesa · 🥈 segundo colocado (mais eliminações entre os demais) — ambos avançam")
+
+    if confrontos_class:
+        st.markdown("### Classificação da Fase Classificatória")
+        tabela = calcular_classificacao_suico(nomes, confrontos_class)
+        st.dataframe(pd.DataFrame(tabela), use_container_width=True, hide_index=True)
+        st.caption("Pts = 3 por vitória · Elim = eliminações causadas (usado só como desempate)")
+        rodadas = sorted(set(c["rodada"] for c in confrontos_class), reverse=True)
+        st.markdown("### Mesas por Rodada")
+        for idx, r in enumerate(rodadas):
+            with st.expander(f"Rodada {r}", expanded=(idx == 0 and status == "CLASSIFICATORIA")):
+                for c in [c for c in confrontos_class if c["rodada"] == r]:
+                    nomes_mesa = [info["jogador"] for info in c["jogadores"]]
+                    if c["status"] == "CONCLUIDO":
+                        detalhes = " · ".join(
+                            f"{info['jogador']}: {info['eliminacoes']} elim" + (" (WO)" if info.get("wo") else "")
+                            for info in c["jogadores"]
+                        )
+                        st.markdown(f"**{' vs '.join(nomes_mesa)}** — ✅ Vencedor: **{c['vencedor']}**  \n*{detalhes}*")
+                    else:
+                        st.markdown(f"**{' vs '.join(nomes_mesa)}** — ⏳ aguardando resultado")
+
+    st.markdown("### Participantes")
+    if participantes:
+        st.dataframe(pd.DataFrame([
+            {"Jogador": p["jogador_nome"], "Deck": p["deck_escolhido"], "Comandante": p["comandante_escolhido"]}
+            for p in participantes
+        ]), use_container_width=True, hide_index=True)
+    else:
+        st.info("Nenhum participante inscrito ainda.")
 
 # --- CARREGAMENTO INICIAL ---
 if "dados_carregados" not in st.session_state or not st.session_state.dados_carregados:
@@ -737,26 +831,46 @@ for nome_arquivo in formatos_logo:
 if logo_encontrada:
     st.sidebar.image(logo_encontrada, use_container_width=True)
 
-# Info do usuário logado na sidebar
-# Busca apelido/nome do jogador logado
-_nome_sidebar = usuario_email
-for _n, _d in st.session_state.jogadores.items():
-    if _d.get("email") == usuario_email:
-        _nome_sidebar = _d.get("apelido") or _n
-        break
-
+# Área do administrador (visitantes só consultam)
 st.sidebar.markdown("---")
-st.sidebar.markdown(f"**{_nome_sidebar}**")
 if is_admin:
     st.sidebar.markdown("*Administrador*")
-if st.sidebar.button("Sair", use_container_width=True):
-    fazer_logout()
+    if st.sidebar.button("Sair", use_container_width=True):
+        fazer_logout()
+else:
+    with st.sidebar.expander("🔐 Administrador"):
+        with st.form("form_login_admin"):
+            _em = st.text_input("E-mail", key="adm_email")
+            _sn = st.text_input("Senha", type="password", key="adm_senha")
+            _ok = st.form_submit_button("Entrar", use_container_width=True)
+            if _ok:
+                if not _em or not _sn:
+                    st.error("Preencha e-mail e senha.")
+                else:
+                    _user, _erro = fazer_login(_em.strip(), _sn)
+                    if _user:
+                        st.session_state.usuario_logado = _user
+                        st.session_state.usuario_email = _user.email
+                        st.session_state.is_admin = True
+                        st.session_state.dados_carregados = False
+                        st.rerun()
+                    elif _erro == "restrito":
+                        st.error("Acesso restrito ao administrador.")
+                    else:
+                        st.error("E-mail ou senha incorretos.")
+
+st.sidebar.markdown(
+    "<div style='color:#444; font-size:12px; padding-top:8px;'>Criado por <strong>Suíno Divino</strong></div>",
+    unsafe_allow_html=True,
+)
 
 with st.sidebar:
     aba = option_menu(
         menu_title=None,
-        options=["Statistics", "Cadastro", "Jogadores", "Decks", "Nova Partida", "Torneios"],
-        icons=["trophy", "person-plus", "people", "card-list", "controller", "diagram-3"],
+        options=(["Statistics", "Cadastro", "Jogadores", "Decks", "Nova Partida", "Torneios"] if is_admin
+                 else ["Statistics", "Jogadores", "Decks", "Torneios"]),
+        icons=(["trophy", "person-plus", "people", "card-list", "controller", "diagram-3"] if is_admin
+               else ["trophy", "people", "card-list", "diagram-3"]),
         menu_icon=None,
         default_index=0,
         styles={
@@ -774,6 +888,9 @@ with st.sidebar:
 
 # ===================== CADASTRO =====================
 if aba == "Cadastro":
+    if not is_admin:
+        st.warning("Área restrita ao administrador.")
+        st.stop()
     st.header("Gerenciamento de Perfis")
 
     # Abas visíveis dependem do nível de acesso
@@ -796,8 +913,6 @@ if aba == "Cadastro":
                 telefone = st.text_input("", label_visibility="collapsed", key="txt_cad_telefone_real")
                 st.markdown("E-mail <span style='color:red;'>*</span>", unsafe_allow_html=True)
                 email = st.text_input("", label_visibility="collapsed", key="txt_cad_email_real")
-                st.markdown("Senha de Acesso <span style='color:red;'>*</span>", unsafe_allow_html=True)
-                senha = st.text_input("", type="password", label_visibility="collapsed", key="txt_cad_senha_real")
                 st.markdown("Foto do Jogador")
                 foto = st.file_uploader("", type=["jpg", "png", "jpeg"], label_visibility="collapsed", key="file_cad_foto_real")
                 st.markdown("<span style='color:red;'>* CAMPOS OBRIGATÓRIOS</span>", unsafe_allow_html=True)
@@ -807,9 +922,8 @@ if aba == "Cadastro":
                     nome = nome.strip()
                     telefone = telefone.strip()
                     email = email.strip()
-                    senha = senha.strip()
                     erros = []
-                    if not nome or not telefone or not email or not senha:
+                    if not nome or not telefone or not email:
                         erros.append("Preencha todos os campos obrigatórios.")
                     if nome and not re.match(r"^[A-Za-zÀ-ÖØ-öø-ÿ\s]+$", nome):
                         erros.append("O campo Nome não pode conter caracteres especiais ou números.")
@@ -819,29 +933,22 @@ if aba == "Cadastro":
                         padrao_email = r"^[\w\.-]+@[\w\.-]+\.(com|com\.br)$"
                         if not re.match(padrao_email, email):
                             erros.append("O formato do E-mail é inválido.")
-                    if senha and len(senha) < 6:
-                        erros.append("A senha deve ter pelo menos 6 caracteres.")
                     if erros:
                         for erro in erros:
                             st.error(erro)
                     else:
                         if nome not in st.session_state.jogadores:
-                            # Cria conta de autenticação
-                            ok, erro_auth = criar_conta_jogador(email, senha)
-                            if not ok:
-                                st.error(f"Erro ao criar conta de acesso: {erro_auth}")
-                            else:
-                                foto_url = ""
-                                if foto:
-                                    ext = foto.name.split(".")[-1].lower()
-                                    foto_url = upload_foto(nome, foto.read(), ext)
-                                novo_jogador = {
-                                    "apelido": apelido, "telefone": telefone,
-                                    "email": email, "foto_url": foto_url, "decks": {}
-                                }
-                                st.session_state.jogadores[nome] = novo_jogador
-                                salvar_jogador(nome, novo_jogador)
-                                st.success(f"Jogador {apelido if apelido else nome} cadastrado com sucesso!")
+                            foto_url = ""
+                            if foto:
+                                ext = foto.name.split(".")[-1].lower()
+                                foto_url = upload_foto(nome, foto.read(), ext)
+                            novo_jogador = {
+                                "apelido": apelido, "telefone": telefone,
+                                "email": email, "foto_url": foto_url, "decks": {}
+                            }
+                            st.session_state.jogadores[nome] = novo_jogador
+                            salvar_jogador(nome, novo_jogador)
+                            st.success(f"Jogador {apelido if apelido else nome} cadastrado com sucesso!")
                         else:
                             st.warning("Este jogador já está cadastrado!")
 
@@ -882,8 +989,6 @@ if aba == "Cadastro":
                     novo_apelido = st.text_input("Editar Apelido", value=dados_edit["apelido"], key=f"txt_edit_apelido_{_k}")
                     novo_telefone = st.text_input("Editar Telefone", value=dados_edit["telefone"], key=f"txt_edit_telefone_{_k}")
                     novo_email = st.text_input("Editar E-mail", value=dados_edit["email"], key=f"txt_edit_email_{_k}")
-                    if is_admin:
-                        nova_senha = st.text_input("Nova Senha (deixe em branco para não alterar)", type="password", key=f"txt_edit_senha_{_k}")
                     nova_foto = st.file_uploader("Atualizar Foto", type=["jpg", "png", "jpeg"], key=f"file_edit_foto_{_k}")
 
                     if st.button("Salvar Alterações", key="btn_salvar_edit"):
@@ -899,8 +1004,6 @@ if aba == "Cadastro":
                             erros_edit.append("O campo E-mail não pode ficar vazio.")
                         elif not re.match(padrao_email, novo_email):
                             erros_edit.append("O formato do E-mail é inválido.")
-                        if is_admin and nova_senha and len(nova_senha.strip()) < 6:
-                            erros_edit.append("A nova senha deve ter pelo menos 6 caracteres.")
                         if erros_edit:
                             for err in erros_edit:
                                 st.error(err)
@@ -913,15 +1016,6 @@ if aba == "Cadastro":
                                 nova_url = upload_foto(jog_editar_real, nova_foto.read(), ext)
                                 st.session_state.jogadores[jog_editar_real]["foto_url"] = nova_url
                             salvar_jogador(jog_editar_real, st.session_state.jogadores[jog_editar_real])
-                            # Atualiza senha se admin preencheu
-                            if is_admin and nova_senha and nova_senha.strip():
-                                try:
-                                    usuarios = sb_admin.auth.admin.list_users()
-                                    user_match = next((u for u in usuarios if u.email == novo_email), None)
-                                    if user_match:
-                                        sb_admin.auth.admin.update_user_by_id(user_match.id, {"password": nova_senha.strip()})
-                                except Exception as e:
-                                    st.warning(f"Perfil salvo, mas erro ao atualizar senha: {e}")
                             st.session_state.mensagem_sucesso_perfil = f"Perfil de {jog_editar_real} atualizado com sucesso!"
                             st.rerun()
         else:
@@ -964,7 +1058,7 @@ elif aba == "Jogadores":
             dados_j = st.session_state.jogadores[jogador_real]
 
             # Verifica se o jogador logado pode editar este perfil
-            pode_editar = is_admin or (dados_j["email"] == usuario_email)
+            pode_editar = is_admin
 
             col1, col2 = st.columns([1, 2])
             with col1:
@@ -976,8 +1070,9 @@ elif aba == "Jogadores":
             with col2:
                 st.write(f"**Nome Oficial:** {jogador_real}")
                 st.write(f"**Apelido de Mesa:** {dados_j['apelido'] if dados_j['apelido'] else 'Não possui'}")
-                st.write(f"**Telefone:** {dados_j['telefone']}")
-                st.write(f"**E-mail:** {dados_j['email'] if dados_j['email'] else 'Não informado'}")
+                if is_admin:
+                    st.write(f"**Telefone:** {dados_j['telefone']}")
+                    st.write(f"**E-mail:** {dados_j['email'] if dados_j['email'] else 'Não informado'}")
 
                 st.divider()
                 st.subheader("Decks do Arsenal")
@@ -991,7 +1086,7 @@ elif aba == "Jogadores":
                             cmd_str += f" | Adicional: {info_d['comandante_adicional']}"
 
                         # Busca pontuação do deck
-                        _pts_info = sb.table("catalogo_precons").select("pontuacao_rank").eq("nome", nome_d).execute().data
+                        _pts_info = sb_admin.table("catalogo_precons").select("pontuacao_rank").eq("nome", nome_d).execute().data
                         _pts_val = _pts_info[0]["pontuacao_rank"] if _pts_info else None
                         _media_pts = calcular_media_pontuacao_catalogo()
                         _badge = badge_pontuacao(_pts_val, _media_pts)
@@ -1253,6 +1348,29 @@ elif aba == "Decks":
                 nomes_decks_escolhidos[nome_dk] = []
             nomes_decks_escolhidos[nome_dk].append(exibicao_jog)
 
+    if is_admin:
+        with st.expander("🛠️ Admin: decks com mais remoções / interação"):
+            st.caption("Contagem por heurística sobre o texto das cartas (sem terrenos). "
+                       "Pontuais = destroy/exile/dano/-X/-X alvo · Em massa = wipes · "
+                       "Anular = counterspells · Devolve pra mão = bounce. "
+                       "Uma carta que cai em duas categorias conta nas duas, mas só uma vez no Total.")
+            _cat_rem = [d for d in carregar_catalogo() if "collector" not in d["nome"].lower()]
+            _dados_rem = contar_remocoes_catalogo(_cat_rem)
+            _df_rem = pd.DataFrame([{k: v for k, v in d.items() if k != "_cartas"} for d in _dados_rem])
+            _df_rem = _df_rem.sort_values(["Total", "Pontuais"], ascending=False).reset_index(drop=True)
+            _df_rem.index = _df_rem.index + 1
+            _top_n = st.selectbox("Mostrar:", ["Top 10", "Top 25", "Todos"], key="rem_top_n")
+            _n = {"Top 10": 10, "Top 25": 25, "Todos": len(_df_rem)}[_top_n]
+            st.dataframe(_df_rem.head(_n), use_container_width=True)
+
+            _deck_conf = st.selectbox("Conferir cartas de um deck:", ["Selecione..."] + list(_df_rem["Deck"]), key="rem_conf_deck")
+            if _deck_conf != "Selecione...":
+                _info = next(d for d in _dados_rem if d["Deck"] == _deck_conf)
+                _rotulos = {"pontual": "Pontuais", "massa": "Em massa", "anular": "Anular", "bounce": "Devolve pra mão"}
+                for _k, _rot in _rotulos.items():
+                    if _info["_cartas"][_k]:
+                        st.markdown(f"**{_rot}:** " + ", ".join(sorted(_info["_cartas"][_k])))
+
     st.subheader("Decks Precons")
     catalogo = carregar_catalogo()
     if catalogo:
@@ -1306,7 +1424,10 @@ elif aba == "Decks":
                     st.markdown(f"**Comandantes:** {' | '.join(cmds_cat)}")
                 st.markdown(f"*{deck_cat.get('set_nome', '')}*")
                 if donos:
-                    st.warning(f"Este deck já foi escolhido por: **{', '.join(donos)}**. Você ainda pode vinculá-lo, mas considere escolher um diferente!")
+                    if is_admin:
+                        st.warning(f"Este deck já foi escolhido por: **{', '.join(donos)}**. Você ainda pode vinculá-lo, mas considere escolher um diferente!")
+                    else:
+                        st.info(f"Deck escolhido por: **{', '.join(donos)}**.")
 
                 # Verifica se jogador logado tem perfil e se já tem este deck
                 jogador_logado_nome = next(
@@ -1370,6 +1491,9 @@ elif aba == "Decks":
 
 # ===================== NOVA PARTIDA =====================
 elif aba == "Nova Partida":
+    if not is_admin:
+        st.warning("Área restrita ao administrador.")
+        st.stop()
     st.header("Registrar Nova Partida")
 
     if st.session_state.mensagem_sucesso_partida:
@@ -1712,6 +1836,8 @@ elif aba == "Nova Partida":
 # ===================== STATISTICS =====================
 elif aba == "Statistics":
     st.header("Classificação e Estatísticas")
+    with st.expander("Sobre a Liga"):
+        st.markdown(TEXTO_APRESENTACAO, unsafe_allow_html=True)
     if not st.session_state.partidas.empty:
         MODO_DUPLAS = "DUEL COMMANDER / DRAGÃO DE DUAS CABEÇAS"
         MODO_PENTAGRAMA = "PENTAGRAMA"
@@ -1855,7 +1981,7 @@ elif aba == "Statistics":
                                     deck_nome = deck_raw.split(" (")[0] if " (" in deck_raw else deck_raw
                                     novo_cmd = novos_comandantes[idx]
                                     detalhes_editados[idx]["Deck"] = f"{deck_nome} ({novo_cmd})" if novo_cmd else deck_nome
-                                sb.table("partidas").update({"detalhes": detalhes_editados}).eq("id", int(row["ID"])).execute()
+                                sb_admin.table("partidas").update({"detalhes": detalhes_editados}).eq("id", int(row["ID"])).execute()
                                 st.session_state.dados_carregados = False
                                 del st.session_state[f"editando_partida_{row['ID']}"]
                                 st.success("Comandantes atualizados!")
@@ -1887,7 +2013,10 @@ elif aba == "Torneios":
     st.header("Torneios — Mesas de 4 (Suíço + Mata-mata)")
 
     torneios_existentes = carregar_torneios()
-    opcoes_torneio = ["➕ Criar Novo Torneio"] + [f"#{t['id']} {t['nome']} ({t['status']})" for t in torneios_existentes]
+    opcoes_torneio = (["➕ Criar Novo Torneio"] if is_admin else []) + [f"#{t['id']} {t['nome']} ({t['status']})" for t in torneios_existentes]
+    if not opcoes_torneio:
+        st.info("Nenhum torneio registrado ainda.")
+        st.stop()
     torneio_sel_label = st.selectbox("Torneio:", opcoes_torneio, key="torneio_selecionado")
 
     if torneio_sel_label == "➕ Criar Novo Torneio":
@@ -1924,7 +2053,7 @@ elif aba == "Torneios":
             with col_tit:
                 st.subheader(f"{torneio['nome']}  ·  Status: {torneio['status']}  ·  Classificados p/ mata-mata: {torneio['qtd_classificados']}")
             with col_del:
-                if st.button("🗑️ Excluir", key=f"del_torneio_{torneio_id}"):
+                if is_admin and st.button("🗑️ Excluir", key=f"del_torneio_{torneio_id}"):
                     st.session_state[f"confirmar_del_torneio_{torneio_id}"] = True
             if st.session_state.get(f"confirmar_del_torneio_{torneio_id}", False):
                 st.warning("Tem certeza que deseja excluir este torneio e todos os seus dados? Essa ação não pode ser desfeita.")
@@ -1942,7 +2071,9 @@ elif aba == "Torneios":
             st.divider()
 
             # ---------- FASE 1: CONFIGURANDO (adicionar participantes) ----------
-            if torneio["status"] == "CONFIGURANDO":
+            if not is_admin:
+                exibir_torneio_consulta(torneio, participantes, confrontos)
+            elif torneio["status"] == "CONFIGURANDO":
                 st.markdown("### Participantes")
                 if participantes:
                     df_part = pd.DataFrame([
@@ -2119,38 +2250,8 @@ elif aba == "Torneios":
                 rodadas_mm = sorted(set(c["rodada"] for c in confrontos_mm))
                 rodada_final_num = max(rodadas_mm) if rodadas_mm else 1
 
-                def _rotulo_rodada_mm(r):
-                    dist = rodada_final_num - r
-                    labels = ["Final", "Semifinal", "Quartas de Final", "Oitavas de Final"]
-                    return labels[dist] if dist < len(labels) else f"Rodada {r}"
-
                 st.markdown("### Chaveamento")
-                html_bracket = "<div style='display:flex; gap:32px; overflow-x:auto; padding:12px 0;'>"
-                for r in rodadas_mm:
-                    confrontos_r = [c for c in confrontos_mm if c["rodada"] == r]
-                    html_bracket += "<div style='display:flex; flex-direction:column; justify-content:space-around; gap:16px; min-width:230px;'>"
-                    html_bracket += f"<div style='text-align:center; color:#FFD700; font-weight:bold; font-size:13px; text-transform:uppercase;'>{_rotulo_rodada_mm(r)}</div>"
-                    for c in confrontos_r:
-                        nomes_mesa = [info["jogador"] for info in c["jogadores"]]
-                        venc = c.get("vencedor")
-                        segundo = None
-                        if c["status"] == "CONCLUIDO":
-                            _, segundo = determinar_avancantes_mesa(c)
-                        linhas_html = ""
-                        for n in nomes_mesa:
-                            if n == venc:
-                                cor, peso, tag = "#FFD700", "bold", " 🥇"
-                            elif n == segundo:
-                                cor, peso, tag = "#00CC66", "bold", " 🥈"
-                            elif venc:
-                                cor, peso, tag = "#888888", "normal", ""
-                            else:
-                                cor, peso, tag = "#FFFFFF", "normal", ""
-                            linhas_html += f"<div style='color:{cor}; font-weight:{peso}; font-size:13px;'>{n}{tag}</div>"
-                        html_bracket += f"<div style='border:1px solid rgba(250,250,250,0.2); border-radius:8px; padding:10px 14px; background-color:rgba(255,255,255,0.03);'>{linhas_html}</div>"
-                    html_bracket += "</div>"
-                html_bracket += "</div>"
-                st.markdown(html_bracket, unsafe_allow_html=True)
+                st.markdown(html_chaveamento_mata_mata(confrontos_mm), unsafe_allow_html=True)
                 st.caption("🥇 vencedor da mesa · 🥈 segundo colocado (mais eliminações entre os demais) — ambos avançam")
 
                 st.divider()
