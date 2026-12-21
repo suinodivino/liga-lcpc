@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Liga LCPC · Decks</title>
-<meta name="description" content="Liga Commander Pré-Con: catálogo de decks precon com pontuação, listas de cartas e comandantes.">
+<title>Liga LCPC</title>
+<meta name="description" content="Liga Commander Pré-Con: classificação, jogadores, decks precon e torneios.">
 <meta name="theme-color" content="#0a1120">
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
@@ -29,7 +29,6 @@ body.lock{overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--gold)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ---------- topo ---------- */
 header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;
@@ -44,10 +43,17 @@ header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:
 .icon-btn:active{transform:scale(.96)}
 .icon-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
+/* ---------- navegação inferior ---------- */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(10,17,32,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+.bnav button{position:relative;border:0;background:none;padding:9px 0 8px;display:grid;justify-items:center;gap:3px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.02em}
+.bnav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bnav button.on{color:var(--gold2)}
+.bnav button.on::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:28px;height:3px;border-radius:0 0 4px 4px;background:var(--gold)}
+
 /* ---------- menu ---------- */
-.drawer-bg{position:fixed;inset:0;z-index:40;background:rgba(2,6,14,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-bg{position:fixed;inset:0;z-index:70;background:rgba(2,6,14,.6);opacity:0;pointer-events:none;transition:opacity .2s}
 .drawer-bg.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(82vw,320px);z-index:41;background:var(--bg2);border-left:1px solid var(--line);
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(82vw,320px);z-index:71;background:var(--bg2);border-left:1px solid var(--line);
   transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);padding:calc(16px + var(--safe-t)) 14px calc(16px + var(--safe-b));display:flex;flex-direction:column;gap:4px}
 .drawer.on{transform:none}
 .drawer h4{margin:6px 8px 10px;font-family:var(--serif);letter-spacing:.1em;color:var(--gold);font-size:13px;text-transform:uppercase}
@@ -59,7 +65,9 @@ header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:
 .drawer .foot{margin-top:auto;color:var(--muted);font-size:12px;padding:8px}
 
 /* ---------- conteúdo ---------- */
-main{max-width:1100px;margin:0 auto;padding:18px 14px calc(40px + var(--safe-b))}
+main{max-width:1100px;margin:0 auto;padding:18px 14px calc(96px + var(--safe-b))}
+.tab{display:none}.tab.on{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .hero{position:relative;overflow:hidden;border-radius:20px;padding:20px 18px;margin-bottom:14px;border:1px solid var(--line);
   background:linear-gradient(135deg,#16233f 0%,#0f1a30 55%,#1b1830 100%)}
 .hero::before{content:"";position:absolute;inset:-40% -20% auto auto;width:360px;height:360px;border-radius:50%;
@@ -78,34 +86,37 @@ main{max-width:1100px;margin:0 auto;padding:18px 14px calc(40px + var(--safe-b))
 .search .clr{position:absolute;right:6px;top:6px;width:38px;height:38px;border:0;background:transparent;color:var(--muted);font-size:22px;display:none}
 .search.has .clr{display:block}
 
-details.filters{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:10px}
-details.filters>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;font-weight:600}
-details.filters>summary::-webkit-details-marker{display:none}
+details.filters,details.about{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:10px}
+details.filters>summary,details.about>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;font-weight:600}
+details>summary::-webkit-details-marker{display:none}
 details.filters>summary .badge{background:var(--gold);color:#241a05;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700}
-details.filters>summary .chev{margin-left:auto;transition:transform .2s;color:var(--muted)}
-details.filters[open]>summary .chev{transform:rotate(180deg)}
+details>summary .chev{margin-left:auto;transition:transform .2s;color:var(--muted)}
+details[open]>summary .chev{transform:rotate(180deg)}
 .fbody{padding:0 14px 14px;display:grid;gap:14px}
 .fl{display:grid;gap:6px}
 .fl>label,.fl>span.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
 select{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--text);padding:0 12px;font-size:15px;font-family:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px;white-space:nowrap}
 .chip.on{background:var(--gold);border-color:var(--gold);color:#241a05;font-weight:700}
 .chip.pipchip{padding:6px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
 .chip.pipchip.on{box-shadow:0 0 0 3px rgba(232,185,90,.55);background:var(--bg2)}
 .chip.pipchip:not(.on){opacity:.55}
 .linkbtn{background:none;border:0;color:var(--gold);padding:6px 0;text-align:left;font-weight:600}
-
+.about .abody{padding:0 16px 16px;color:#c8d2e5}
+.about .abody p{margin:0 0 12px}
 .count{color:var(--muted);font-size:13px;margin:6px 2px 14px}
+.sect{display:flex;align-items:center;gap:8px;margin:22px 2px 10px;font-family:var(--serif);letter-spacing:.08em;font-size:15px;text-transform:uppercase;color:var(--gold2)}
 
 /* ---------- carrosséis ---------- */
-.rail-title{display:flex;align-items:center;gap:8px;margin:22px 2px 10px;font-family:var(--serif);letter-spacing:.08em;font-size:15px;text-transform:uppercase;color:var(--gold2)}
-.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;margin:0 -14px;padding-left:14px;padding-right:14px;scrollbar-width:none}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 14px 10px;margin:0 -14px;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
 @media(min-width:640px){.rail{margin:0;padding-left:0;padding-right:0}}
 .rail .card{flex:0 0 74%;max-width:300px;scroll-snap-align:start}
 
-/* ---------- cards ---------- */
+/* ---------- cards de deck ---------- */
 .grid{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:980px){.grid{grid-template-columns:repeat(3,1fr)}}
@@ -135,14 +146,102 @@ select{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);ba
 
 /* ---------- skeleton / estados ---------- */
 .skel{aspect-ratio:16/10;border-radius:var(--radius);background:linear-gradient(100deg,var(--surface) 30%,var(--surface2) 50%,var(--surface) 70%);background-size:200% 100%;animation:sh 1.3s linear infinite}
+.skel.s{aspect-ratio:auto;height:64px}
 @keyframes sh{to{background-position:-200% 0}}
 .msg{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:20px;text-align:center;color:#c3cde0}
 .msg b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
 .msg button{margin-top:12px;border:0;background:var(--gold);color:#241a05;font-weight:700;border-radius:12px;padding:11px 20px}
 .sentinel{height:60px}
 
-/* ---------- modal do deck ---------- */
+/* ---------- statistics ---------- */
+.fcard{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:14px;display:grid;gap:12px;margin-bottom:12px}
+.fgroup{display:grid;gap:6px}
+.fgroup>span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.kpis3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.kpi span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.kpi b{font-size:21px;font-variant-numeric:tabular-nums}
+.rk{display:grid;gap:8px}
+.rkrow{position:relative;display:grid;grid-template-columns:30px 44px 1fr auto;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;text-align:left;width:100%}
+.rkrow.top{padding-top:11px;padding-bottom:11px}
+.rkrow .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(232,185,90,.20),rgba(232,185,90,.04));z-index:0}
+.rkrow>*:not(.fill){position:relative;z-index:1}
+.rkrow .pos{text-align:center;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.rkrow.top .pos{font-size:20px}
+.rkrow .nm{min-width:0;font-weight:600;overflow-wrap:anywhere;line-height:1.25}
+.rkrow .val{font-weight:700;font-size:19px;font-variant-numeric:tabular-nums;color:var(--gold2)}
+.rkrow.clk:active{background:var(--surface2)}
+.av{position:relative;width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--surface2);display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px;overflow:hidden;flex:0 0 auto}
+.av.sq{border-radius:10px}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fcard:empty{display:none}
+.av.big{width:96px;height:96px;font-size:32px}
+.morebtn{display:block;width:100%;margin:12px 0 0;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600}
+.hist{display:grid;gap:8px}
+details.match{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+details.match>summary{list-style:none;padding:12px 14px;cursor:pointer;display:grid;gap:4px}
+details.match .l1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+details.match .id{font-weight:700}
+.tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:#b7c2d8;background:var(--bg2)}
+details.match .win{color:var(--gold2);font-size:14px}
+.tblwrap{overflow-x:auto;padding:0 12px 12px}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 8px;border-bottom:1px solid rgba(37,51,79,.6);vertical-align:top}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr.w td{color:var(--gold2);font-weight:600}
+
+/* ---------- jogadores ---------- */
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:640px){.pgrid{grid-template-columns:repeat(4,1fr)}}
+.pcard{display:grid;justify-items:center;gap:8px;padding:16px 10px 14px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);text-align:center}
+.pcard:active{transform:scale(.98)}
+.pcard .av{width:84px;height:84px;font-size:28px}
+.pcard b{font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.pcard small{color:var(--muted)}
+.drow{display:grid;grid-template-columns:78px 1fr auto;gap:12px;align-items:center;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:8px;text-align:left;margin-bottom:8px}
+.drow:active{background:var(--surface2)}
+.drow img,.drow .ph{width:78px;height:54px;border-radius:9px;object-fit:cover;background:linear-gradient(135deg,#1c2b4a,#2a1f3f)}
+.drow b{display:block;line-height:1.2}
+.drow small{color:var(--muted);display:block;margin-top:2px;overflow-wrap:anywhere}
+.drow .sc{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;padding-right:6px}
+.pinfo{display:flex;align-items:center;gap:16px;padding:18px 16px 4px}
+.pinfo h1{font-family:var(--serif);font-size:24px;margin:0;line-height:1.15}
+.pinfo p{margin:3px 0 0;color:#b6c2d9}
+
+/* ---------- torneios ---------- */
+.tlist{display:grid;gap:12px}
+.tcard{display:grid;gap:6px;width:100%;text-align:left;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;background:linear-gradient(135deg,#16233f,#101a2f)}
+.tcard:active{transform:scale(.985)}
+.tcard h3{margin:0;font-size:18px}
+.tcard .meta{color:var(--muted);font-size:13px;display:flex;gap:12px;flex-wrap:wrap}
+.st{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border-radius:99px;padding:3px 10px;width:max-content}
+.st.FINALIZADO{background:rgba(232,185,90,.18);color:var(--gold2)}
+.st.MATA_MATA{background:rgba(216,83,63,.2);color:#ff9d8f}
+.st.CLASSIFICATORIA{background:rgba(61,134,201,.22);color:#9ccaf5}
+.st.CONFIGURANDO{background:rgba(140,154,179,.2);color:#b7c2d8}
+.champ{margin:14px 16px 0;padding:16px;border-radius:16px;border:1px solid rgba(232,185,90,.45);background:linear-gradient(135deg,rgba(232,185,90,.18),rgba(232,185,90,.05))}
+.champ b{font-family:var(--serif);font-size:22px;color:var(--gold2)}
+.champ div{margin-top:4px;color:#d9e0ee}
+.bracket{display:flex;gap:14px;overflow-x:auto;padding:6px 16px 12px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.bracket::-webkit-scrollbar{display:none}
+.bcol{flex:0 0 78%;max-width:250px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
+.bcol h6{margin:0;text-align:center;color:var(--gold);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.bm{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);display:grid;gap:3px;font-size:14px}
+.bm .g{color:var(--gold2);font-weight:700}.bm .s{color:var(--good);font-weight:700}.bm .o{color:#7f8da5}
+.bcap{margin:0 16px;color:var(--muted);font-size:12px}
+.tsec{margin:18px 16px 8px;font-family:var(--serif);letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:var(--gold)}
+details.rod{margin:0 16px 8px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+details.rod>summary{list-style:none;padding:13px 14px;font-weight:600;cursor:pointer;display:flex;align-items:center}
+details.rod .rb{padding:0 14px 12px;display:grid;gap:10px}
+.mesa{border-top:1px solid rgba(37,51,79,.7);padding-top:10px;font-size:14px}
+.mesa .vs{font-weight:600}.mesa .ok{color:var(--gold2)}.mesa small{display:block;color:var(--muted);margin-top:2px}
+.prow{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;margin:0 16px 8px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.prow small{color:var(--muted);display:block;overflow-wrap:anywhere}
+
+/* ---------- sheets ---------- */
 .sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;display:none}
+#sheetDeck{z-index:52}
 .sheet.on{display:block;animation:up .22s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 .sheet .bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safe-t)) 12px 10px;background:rgba(10,17,32,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -156,10 +255,8 @@ select{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);ba
 .dhead .sub{color:#b6c2d9}
 .dhead .pips{display:flex;gap:5px;margin:10px 0}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 16px 0}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.kpi span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
-.kpi b{font-size:21px;font-variant-numeric:tabular-nums}
 .who{margin:12px 16px 0;padding:10px 14px;border-radius:14px;background:rgba(232,185,90,.1);border:1px solid rgba(232,185,90,.35);color:var(--gold2);font-size:14px}
+.who button{background:none;border:0;padding:0;color:var(--gold);font-weight:700;text-decoration:underline}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 16px 0}
 .btn{height:48px;border-radius:13px;border:1px solid var(--line);background:var(--surface);font-weight:600}
 .btn:active{transform:scale(.98)}
@@ -182,7 +279,7 @@ select{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);ba
 .loadbox{margin:30px 16px;color:var(--muted);text-align:center}
 
 /* ---------- visualizador de carta ---------- */
-.viewer{position:fixed;inset:0;z-index:60;background:#03070f;display:none;flex-direction:column;align-items:center;padding:calc(12px + var(--safe-t)) 14px calc(14px + var(--safe-b));overflow-y:auto}
+.viewer{position:fixed;inset:0;z-index:80;background:#03070f;display:none;flex-direction:column;align-items:center;padding:calc(12px + var(--safe-t)) 14px calc(14px + var(--safe-b));overflow-y:auto}
 .viewer.on{display:flex}
 .viewer .vtop{width:100%;max-width:520px;display:flex;align-items:center;gap:10px}
 .viewer .vtop h3{flex:1;margin:0;font-family:var(--serif);font-size:16px;letter-spacing:.03em}
@@ -195,8 +292,8 @@ select{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);ba
 .viewer .oracle{padding:0 14px 14px;color:#d3dbea;white-space:pre-line}
 .viewer .oracle em{display:block;color:var(--gold2);font-style:normal;font-weight:600;margin-bottom:6px}
 
-footer{max-width:1100px;margin:10px auto 0;padding:0 14px calc(30px + var(--safe-b));color:var(--muted);font-size:12px;text-align:center}
-.toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translate(-50%,20px);z-index:80;background:#fff;color:#0a1120;padding:11px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:.2s}
+footer{max-width:1100px;margin:0 auto;padding:0 14px calc(100px + var(--safe-b));color:var(--muted);font-size:12px;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(86px + var(--safe-b));transform:translate(-50%,20px);z-index:90;background:#fff;color:#0a1120;padding:11px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:.2s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -204,68 +301,99 @@ footer{max-width:1100px;margin:10px auto 0;padding:0 14px calc(30px + var(--safe
 <body>
 
 <header class="top">
-  <a class="brand" href="#" aria-label="Liga LCPC - início">
+  <a class="brand" href="#tab=statistics" aria-label="Liga LCPC - início">
     <img src="logo.png" alt="" onerror="this.style.display='none'">
     <b>LIGA <i>LCPC</i></b>
   </a>
   <span class="sp"></span>
-  <button class="icon-btn" id="btnSearch" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
   <button class="icon-btn" id="btnMenu" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
 
 <div class="drawer-bg" id="drawerBg"></div>
 <nav class="drawer" id="drawer" aria-label="Menu principal">
   <h4>Liga LCPC</h4>
-  <a href="#" class="cur">Decks</a>
-  <a id="lnkStats" href="#" target="_blank" rel="noopener">Statistics <small>app atual ↗</small></a>
-  <a id="lnkJog" href="#" target="_blank" rel="noopener">Jogadores <small>app atual ↗</small></a>
-  <a id="lnkTor" href="#" target="_blank" rel="noopener">Torneios <small>app atual ↗</small></a>
+  <a href="#tab=statistics" data-t="statistics">Statistics</a>
+  <a href="#tab=jogadores" data-t="jogadores">Jogadores</a>
+  <a href="#tab=decks" data-t="decks">Decks</a>
+  <a href="#tab=torneios" data-t="torneios">Torneios</a>
   <hr>
   <a id="lnkAdm" href="#" target="_blank" rel="noopener">Administrador <small>↗</small></a>
-  <div class="foot">Estas telas serão migradas para este site aos poucos. Até lá, os links abrem o app atual.</div>
+  <div class="foot">Criado por Suíno Divino</div>
 </nav>
 
 <main>
-  <section class="hero">
-    <div class="kick">Catálogo</div>
-    <h1>Decks Precon</h1>
-    <p>Todos os precons da liga com pontuação da análise, comandantes e lista completa de cartas.</p>
+  <!-- ===================== STATISTICS ===================== -->
+  <section class="tab" id="tab-statistics">
+    <div class="hero"><div class="kick">Liga</div><h1>Classificação e Estatísticas</h1><p>Ranking de competidores, decks e comandantes, com o histórico de todas as partidas.</p></div>
+    <details class="about"><summary>Sobre a Liga <span class="chev">▾</span></summary>
+      <div class="abody">
+        <p>Commander sempre foi mais do que cartas na mesa. É conversa atravessando a partida, jogadas improváveis, alianças que duram três turnos e promessas quebradas no quarto. É competição, claro, mas também é encontro.</p>
+        <p>Esta liga nasceu com uma proposta simples: colocar as pessoas no centro da experiência.</p>
+        <p>Por isso, nossas partidas são focadas em decks pré-construídos (precons). A ideia não é eliminar estratégia, habilidade ou criatividade. A ideia é criar um ponto de partida mais equilibrado, onde a diferença não esteja em quem investiu mais, encontrou a carta mais rara ou montou a combinação mais explosiva.</p>
+        <p>Quando todos começam próximos do mesmo nível, algo interessante acontece: o foco volta para a mesa.</p>
+        <p>Aqui, a política do Commander ganha espaço. As decisões importam. As histórias aparecem. Cada partida vira uma experiência diferente, porque são os jogadores que constroem o jogo, não apenas os decks. Nossa liga existe para reunir pessoas que gostam de Magic, mas também valorizam o "Gathering" que vive dentro dele.</p>
+        <p>Então escolha seu comandante, embaralhe seu precon, compre sete cartas e encontre seu lugar na mesa. A partida está começando.</p>
+        <p>Um abraço,<br><strong>Adrian Malta.</strong></p>
+        <p><em>Mana, vai!</em></p>
+      </div>
+    </details>
+    <div class="fcard" id="sFilters"></div>
+    <div id="sBody"><div class="skel s"></div></div>
   </section>
 
-  <div class="search" id="searchBox">
-    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Buscar deck, comandante, coleção…" aria-label="Buscar deck, comandante ou coleção">
-    <button class="clr" id="qClr" aria-label="Limpar busca">×</button>
-  </div>
-
-  <details class="filters" id="filters">
-    <summary>Filtros e ordem <span class="badge" id="fBadge" hidden>0</span><span class="chev">▾</span></summary>
-    <div class="fbody">
-      <div class="fl"><label for="sort">Ordenar por</label>
-        <select id="sort">
-          <option value="pts_desc">Pontuação (maior)</option>
-          <option value="pts_asc">Pontuação (menor)</option>
-          <option value="new">Lançamento (mais novo)</option>
-          <option value="old">Lançamento (mais antigo)</option>
-          <option value="az">Alfabético (A–Z)</option>
-          <option value="za">Alfabético (Z–A)</option>
-        </select></div>
-      <div class="fl"><span class="lbl">Cores do comandante</span><div class="chips" id="colorChips"></div></div>
-      <div class="fl"><label for="setSel">Coleção</label><select id="setSel"><option value="">Todas</option></select></div>
-      <div class="fl"><span class="lbl">Disponibilidade</span>
-        <div class="chips" id="availChips">
-          <button class="chip on" data-v="">Todos</button>
-          <button class="chip" data-v="free">Livres</button>
-          <button class="chip" data-v="taken">Já escolhidos</button>
-        </div></div>
-      <button class="linkbtn" id="clearF">Limpar filtros</button>
+  <!-- ===================== JOGADORES ===================== -->
+  <section class="tab" id="tab-jogadores">
+    <div class="hero"><div class="kick">Perfis</div><h1>Jogadores</h1><p>Perfis e arsenal: os decks que cada jogador da liga escolheu.</p></div>
+    <div class="search" id="pSearchBox">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="pq" type="search" autocomplete="off" placeholder="Buscar jogador…" aria-label="Buscar jogador">
+      <button class="clr" id="pqClr" aria-label="Limpar busca">×</button>
     </div>
-  </details>
+    <div id="pBody"><div class="pgrid"><div class="skel s"></div><div class="skel s"></div></div></div>
+  </section>
 
-  <div class="count" id="count" aria-live="polite"></div>
-  <div id="rails"></div>
-  <div id="list"><div class="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
-  <div class="sentinel" id="sentinel"></div>
+  <!-- ===================== DECKS ===================== -->
+  <section class="tab" id="tab-decks">
+    <div class="hero"><div class="kick">Catálogo</div><h1>Decks Precon</h1><p>Todos os precons da liga com pontuação da análise, comandantes e lista completa de cartas.</p></div>
+    <div class="search" id="searchBox">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Buscar deck, comandante, coleção…" aria-label="Buscar deck, comandante ou coleção">
+      <button class="clr" id="qClr" aria-label="Limpar busca">×</button>
+    </div>
+    <details class="filters" id="filters">
+      <summary>Filtros e ordem <span class="badge" id="fBadge" hidden>0</span><span class="chev">▾</span></summary>
+      <div class="fbody">
+        <div class="fl"><label for="sort">Ordenar por</label>
+          <select id="sort">
+            <option value="pts_desc">Pontuação (maior)</option>
+            <option value="pts_asc">Pontuação (menor)</option>
+            <option value="new">Lançamento (mais novo)</option>
+            <option value="old">Lançamento (mais antigo)</option>
+            <option value="az">Alfabético (A–Z)</option>
+            <option value="za">Alfabético (Z–A)</option>
+          </select></div>
+        <div class="fl"><span class="lbl">Cores do comandante</span><div class="chips" id="colorChips"></div></div>
+        <div class="fl"><label for="setSel">Coleção</label><select id="setSel"><option value="">Todas</option></select></div>
+        <div class="fl"><span class="lbl">Disponibilidade</span>
+          <div class="chips" id="availChips">
+            <button class="chip on" data-v="">Todos</button>
+            <button class="chip" data-v="free">Livres</button>
+            <button class="chip" data-v="taken">Já escolhidos</button>
+          </div></div>
+        <button class="linkbtn" id="clearF">Limpar filtros</button>
+      </div>
+    </details>
+    <div class="count" id="count" aria-live="polite"></div>
+    <div id="rails"></div>
+    <div id="list"><div class="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
+    <div class="sentinel" id="sentinel"></div>
+  </section>
+
+  <!-- ===================== TORNEIOS ===================== -->
+  <section class="tab" id="tab-torneios">
+    <div class="hero"><div class="kick">Competição</div><h1>Torneios</h1><p>Mesas de 4 (cada um por si): fase classificatória em sistema suíço e mata-mata.</p></div>
+    <div id="tBody"><div class="skel s"></div></div>
+  </section>
 </main>
 
 <footer>
@@ -273,13 +401,38 @@ footer{max-width:1100px;margin:10px auto 0;padding:0 14px calc(30px + var(--safe
   Conteúdo de fã, não oficial e não aprovado pela Wizards of the Coast.
 </footer>
 
+<nav class="bnav" id="bnav" aria-label="Seções">
+  <button data-t="statistics"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Statistics</button>
+  <button data-t="jogadores"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg>Jogadores</button>
+  <button data-t="decks"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="12" height="16" rx="2"/><path d="M8 3h9a3 3 0 0 1 3 3v12"/></svg>Decks</button>
+  <button data-t="torneios"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H4.5A1.5 1.5 0 0 0 3 7.5C3 10 5 11 8 11M16 6h3.5A1.5 1.5 0 0 1 21 7.5C21 10 19 11 16 11M12 13v4M8 20h8M10 17h4"/></svg>Torneios</button>
+</nav>
+
 <!-- detalhe do deck -->
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+<div class="sheet" id="sheetDeck" role="dialog" aria-modal="true" aria-labelledby="sheetDeckTitle">
   <div class="bar">
-    <button class="icon-btn" id="sheetClose" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
-    <h2 id="sheetTitle"></h2>
+    <button class="icon-btn" data-close="deck" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <h2 id="sheetDeckTitle"></h2>
   </div>
-  <div class="inner" id="sheetBody"></div>
+  <div class="inner" id="deckBody"></div>
+</div>
+
+<!-- perfil do jogador -->
+<div class="sheet" id="sheetPlayer" role="dialog" aria-modal="true" aria-labelledby="sheetPlayerTitle">
+  <div class="bar">
+    <button class="icon-btn" data-close="jogador" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <h2 id="sheetPlayerTitle"></h2>
+  </div>
+  <div class="inner" id="playerBody"></div>
+</div>
+
+<!-- torneio -->
+<div class="sheet" id="sheetTorneio" role="dialog" aria-modal="true" aria-labelledby="sheetTorneioTitle">
+  <div class="bar">
+    <button class="icon-btn" data-close="torneio" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <h2 id="sheetTorneioTitle"></h2>
+  </div>
+  <div class="inner" id="torneioBody"></div>
 </div>
 
 <!-- visualizador de cartas -->
@@ -301,7 +454,7 @@ footer{max-width:1100px;margin:10px auto 0;padding:0 14px calc(30px + var(--safe
 
 <script>
 /* =====================================================================
-   CONFIGURAÇÃO  (a chave abaixo é a chave PÚBLICA "anon"/"publishable".
+   CONFIGURAÇÃO  (a chave abaixo é a chave PÚBLICA "publishable"/"anon".
    Nunca coloque aqui a service_role / secret.)
    ===================================================================== */
 const CONFIG = {
@@ -312,11 +465,14 @@ const CONFIG = {
 
 /* ---------- utilidades ---------- */
 const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const ptCollator = new Intl.Collator("pt-BR", {sensitivity: "base"});
 let toastT;
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); }
+const TABS = ["statistics","jogadores","decks","torneios"];
+const TAB_TITLES = {statistics:"Statistics", jogadores:"Jogadores", decks:"Decks", torneios:"Torneios"};
 
 /* ---------- mana ---------- */
 const COLORS = ["W","U","B","R","G"];
@@ -362,13 +518,24 @@ function imgTag(src, fallback, cls, alt){
   return `<img ${cls ? `class="${cls}"` : ""} src="${esc(src)}" alt="${esc(alt || "")}" loading="lazy" decoding="async" data-fb="${esc(fallback || "")}" onerror="imgErr(this)">`;
 }
 function imgErr(el){ const fb = el.dataset.fb; if (fb && el.src !== fb){ el.src = fb; el.dataset.fb = ""; } else { el.removeAttribute("src"); el.onerror = null; } }
+function hue(s){ let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function initials(s){ const p = String(s).replace(/\*/g, "").trim().split(/\s+/); return ((p[0] || "?")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); }
+function avatar(name, url, cls){
+  const bg = `background:hsl(${hue(name)} 45% 32%)`;
+  const img = url ? `<img src="${esc(url)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : "";
+  return `<span class="av ${cls || ""}" style="${bg}">${esc(initials(name))}${img}</span>`;
+}
 
 /* ---------- dados ---------- */
 const state = {
-  decks: [], chosen: {}, avg: null, rankByName: {}, sets: [],
+  decks: [], deckByName: {}, cmdArt: {}, avg: null, rankByName: {}, sets: [],
+  jog: [], jogByKey: {}, decksJog: [], chosen: {}, partidas: [], torneios: [], tpart: [], tconf: {},
+  loaded: {}, errors: {},
   q: "", sort: "pts_desc", colors: new Set(), set: "", avail: "",
   shown: 0, filtered: [],
-  detail: {}, deckPushed: false, cardPushed: false, cardList: [], cur: null
+  detail: {}, cardList: [], curDeck: null, curPlayer: null, curTorneio: null, vi: 0,
+  s: {local: "TODOS", modo: "TODOS", tipo: "Competidor", metrica: "Pontuação", all: false, histN: 12},
+  pq: ""
 };
 const PAGE = 18;
 
@@ -383,7 +550,29 @@ async function api(path){
   return r.json();
 }
 
-function prepare(resumo, escolhidos){
+/* carrega um recurso: mostra o cache na hora, atualiza pela rede depois */
+async function loadRes(name, path, apply, opts){
+  const key = "lcpc_v2_" + name; let hadCache = false;
+  if (!(opts && opts.noCache)){
+    try { const c = JSON.parse(localStorage.getItem(key) || "null"); if (c && c.d){ apply(c.d); state.loaded[name] = true; hadCache = true; } } catch(e){}
+  }
+  try {
+    const d = await api(path);
+    const sig = JSON.stringify(d);
+    let old = ""; try { const c = JSON.parse(localStorage.getItem(key) || "null"); old = c ? JSON.stringify(c.d) : ""; } catch(e){}
+    if (sig !== old || !hadCache){
+      if (!(opts && opts.noCache)){ try { localStorage.setItem(key, JSON.stringify({t: Date.now(), d})); } catch(e){} }
+      apply(d); state.loaded[name] = true;
+    }
+    delete state.errors[name];
+  } catch(e){
+    if (!hadCache){ state.errors[name] = e.message; }
+  }
+}
+
+/* ---------- preparo dos dados ---------- */
+const displayName = j => (j && (j.apelido || j.nome)) || "";
+function prepCatalogo(resumo){
   const decks = (resumo || []).filter(d => !/collector/i.test(d.nome || "")).map(d => {
     const cmds = Array.isArray(d.comandantes) ? d.comandantes.filter(Boolean) : [];
     const info = Array.isArray(d.cmd_info) ? d.cmd_info : [];
@@ -393,32 +582,203 @@ function prepare(resumo, escolhidos){
       pts: d.pontuacao_rank == null ? null : Number(d.pontuacao_rank),
       total: d.total_cartas || 0, cores: colorsOf(info),
       art: artUrl(primary.imagem_url), img: primary.imagem_url || "",
+      info,
       hay: norm([d.nome, cmds.join(" "), d.set_nome].join(" "))
     };
   });
-  const chosen = {};
-  (escolhidos || []).forEach(e => { (chosen[e.nome_deck] = chosen[e.nome_deck] || []).push(e.jogador_nome); });
+  state.decks = decks; state.deckByName = {}; state.cmdArt = {}; state.rankByName = {};
+  decks.forEach(d => { state.deckByName[d.nome] = d; d.info.forEach(i => { if (i.nome && !state.cmdArt[i.nome]) state.cmdArt[i.nome] = artUrl(i.imagem_url); }); });
   const withPts = decks.filter(d => d.pts != null);
   state.avg = withPts.length ? withPts.reduce((a, d) => a + d.pts, 0) / withPts.length : null;
   [...withPts].sort((a, b) => b.pts - a.pts).forEach((d, i) => { state.rankByName[d.nome] = i + 1; });
-  state.decks = decks; state.chosen = chosen;
   state.sets = [...new Set(decks.map(d => d.set).filter(Boolean))].sort(ptCollator.compare);
 }
-
+function prepJogadores(rows){
+  state.jog = (rows || []).slice().sort((a, b) => ptCollator.compare(displayName(a), displayName(b)));
+  state.jogByKey = {};
+  state.jog.forEach(j => { state.jogByKey[j.nome] = j; if (j.apelido && !state.jogByKey[j.apelido]) state.jogByKey[j.apelido] = j; });
+}
+function prepEscolhidos(rows){
+  state.decksJog = rows || [];
+}
+function chosenMap(){
+  const m = {};
+  state.decksJog.forEach(e => { const j = state.jogByKey[e.jogador_nome]; (m[e.nome_deck] = m[e.nome_deck] || []).push({key: j ? j.nome : e.jogador_nome, nome: j ? displayName(j) : e.jogador_nome}); });
+  return m;
+}
 function scoreColor(p){
   if (p == null || state.avg == null) return "#8c9ab3";
   if (Math.abs(p - state.avg) < 0.01) return "#ffffff";
   return p > state.avg ? "var(--good)" : "var(--bad)";
 }
 
-/* ---------- filtros / ordem ---------- */
+/* ---------- STATISTICS ---------- */
+const MODOS = {
+  "TODOS": null,
+  "SOLO": ["SOLO"],
+  "DUEL COMMANDER / DRAGÃO DE DUAS CABEÇAS": ["DUEL COMMANDER / DRAGÃO DE DUAS CABEÇAS", "DRAGÃO DE DUAS CABEÇAS"],
+  "PENTAGRAMA": ["PENTAGRAMA", "ARCH ENEMY"]
+};
+const MODO_LABEL = {"TODOS":"Todos","SOLO":"Solo","DUEL COMMANDER / DRAGÃO DE DUAS CABEÇAS":"Duel Commander / Dragão","PENTAGRAMA":"Pentagrama"};
+function filtrarPartidas(partidas, f){
+  return partidas.filter(p => {
+    if (f.local !== "TODOS" && p.local !== f.local) return false;
+    if (f.modo !== "TODOS" && !(MODOS[f.modo] || [f.modo]).includes(p.modo)) return false;
+    return true;
+  });
+}
+function parseDeck(raw){
+  raw = raw || "Desconhecido";
+  let deck = raw, cmd = "Desconhecido";
+  if (raw.includes(" (")){ const p = raw.split(" ("); deck = p[0]; cmd = p[1].replace(")", ""); }
+  return {deck, cmd};
+}
+function calcRanking(partidas, f){
+  const sel = filtrarPartidas(partidas, f);
+  const tipoKey = {"Competidor":"jogador","Deck":"deck","Comandante":"cmd"}[f.tipo];
+  const acc = {}; const players = new Set(), decks = new Set();
+  sel.forEach(p => (p.detalhes || []).forEach(it => {
+    const {deck, cmd} = parseDeck(it.Deck);
+    const row = {jogador: it.Jogador || "Jogador Removido", deck, cmd};
+    players.add(row.jogador); decks.add(deck);
+    const k = row[tipoKey];
+    const pts = Number(it.Pontos || 0), win = it.Vencedor ? 1 : 0;
+    acc[k] = (acc[k] || 0) + (f.metrica === "Pontuação" ? pts : win);
+  }));
+  const rows = Object.entries(acc).map(([nome, valor]) => ({nome, valor}))
+    .sort((a, b) => b.valor - a.valor || ptCollator.compare(a.nome, b.nome));
+  return {rows, partidas: sel.length, jogadores: players.size, decks: decks.size};
+}
+function chipsHTML(group, options, current){
+  return `<div class="chips scroll" data-g="${group}">` + options.map(([v, l]) => `<button class="chip ${v === current ? "on" : ""}" data-v="${esc(v)}">${esc(l)}</button>`).join("") + `</div>`;
+}
+function renderStatsFilters(){
+  const s = state.s;
+  $("#sFilters").innerHTML =
+    `<div class="fgroup"><span>Local</span>${chipsHTML("local", [["TODOS","Todos"],["PRESENCIAL","Presencial"],["SPELLTABLE","SpellTable"]], s.local)}</div>` +
+    `<div class="fgroup"><span>Modo</span>${chipsHTML("modo", Object.keys(MODOS).map(k => [k, MODO_LABEL[k]]), s.modo)}</div>` +
+    `<div class="fgroup"><span>Ranking por</span>${chipsHTML("tipo", [["Competidor","Competidor"],["Deck","Deck"],["Comandante","Comandante"]], s.tipo)}</div>` +
+    `<div class="fgroup"><span>Métrica</span>${chipsHTML("metrica", [["Pontuação","Pontuação"],["Vitórias","Vitórias"]], s.metrica)}</div>`;
+}
+function rankAvatar(nome, tipo){
+  if (tipo === "Competidor"){ const j = state.jogByKey[nome]; return avatar(nome, j && j.foto_url, ""); }
+  if (tipo === "Deck"){ const d = state.deckByName[nome]; return d && d.art ? `<img class="av sq" src="${esc(d.art)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">` : avatar(nome, "", "sq"); }
+  const art = state.cmdArt[nome.split(" + ")[0].trim()];
+  return art ? `<img class="av sq" src="${esc(art)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">` : avatar(nome, "", "sq");
+}
+function renderStats(){
+  const body = $("#sBody");
+  if (!state.loaded.partidas){
+    if (state.errors.partidas){ body.innerHTML = `<div class="msg"><b>Não consegui carregar as partidas</b>${esc(state.errors.partidas)}<br><button onclick="boot()">Tentar de novo</button></div>`; }
+    return;
+  }
+  renderStatsFilters();
+  if (!state.partidas.length){ body.innerHTML = `<div class="msg"><b>Nenhuma partida registrada ainda</b>Assim que o primeiro resultado for lançado, ele aparece aqui.</div>`; return; }
+  const s = state.s; const R = calcRanking(state.partidas, s);
+  let html = `<div class="kpis3"><div class="kpi"><span>Partidas</span><b>${R.partidas}</b></div><div class="kpi"><span>Competidores</span><b>${R.jogadores}</b></div><div class="kpi"><span>Decks usados</span><b>${R.decks}</b></div></div>`;
+  html += `<div class="sect">Ranking · ${esc(s.tipo)} · ${esc(s.metrica)}</div>`;
+  if (!R.rows.length){ html += `<div class="msg"><b>Nenhuma partida encontrada</b>Tente outros filtros.</div>`; }
+  else {
+    const max = Math.max(...R.rows.map(r => r.valor), 1);
+    const lim = s.all ? R.rows.length : 10;
+    const medal = ["🥇","🥈","🥉"];
+    html += `<div class="rk">` + R.rows.slice(0, lim).map((r, i) => {
+      const top = i < 3;
+      const clickable = s.tipo === "Competidor" && state.jogByKey[r.nome];
+      const tag = clickable ? "button" : "div";
+      return `<${tag} class="rkrow ${top ? "top" : ""} ${clickable ? "clk" : ""}" ${clickable ? `data-jog="${esc(state.jogByKey[r.nome].nome)}"` : ""}>
+        <i class="fill" style="width:${Math.max(4, r.valor / max * 100)}%"></i>
+        <span class="pos">${top ? medal[i] : i + 1}</span>${rankAvatar(r.nome, s.tipo)}
+        <span class="nm">${esc(r.nome)}</span><span class="val">${r.valor}</span></${tag}>`;
+    }).join("") + `</div>`;
+    if (R.rows.length > 10) html += `<button class="morebtn" id="rkMore">${s.all ? "Mostrar só o top 10" : `Ver todos (${R.rows.length})`}</button>`;
+  }
+  // histórico (segue Local e Modo)
+  const hist = filtrarPartidas(state.partidas, s).slice().sort((a, b) => b.id - a.id);
+  html += `<div class="sect">Histórico de partidas</div>`;
+  if (!hist.length) html += `<div class="msg"><b>Sem partidas com estes filtros</b></div>`;
+  else {
+    html += `<div class="hist">` + hist.slice(0, s.histN).map(p => {
+      const det = p.detalhes || [];
+      const venc = det.filter(i => i.Vencedor).map(i => i.Jogador);
+      return `<details class="match"><summary><div class="l1"><span class="id">Partida #${p.id}</span><span class="tag">${esc(p.modo)}</span><span class="tag">${esc(p.local)}</span></div>
+        <div class="win">🏆 ${esc(venc.join(", ") || "—")}</div></summary>
+        <div class="tblwrap"><table class="tbl"><thead><tr><th>Jogador</th><th>Deck</th><th class="n">Pts</th></tr></thead><tbody>` +
+        det.map(i => `<tr class="${i.Vencedor ? "w" : ""}"><td>${esc(i.Jogador)}</td><td>${esc(i.Deck)}</td><td class="n">${esc(i.Pontos ?? 0)}</td></tr>`).join("") +
+        `</tbody></table></div></details>`;
+    }).join("") + `</div>`;
+    if (hist.length > s.histN) html += `<button class="morebtn" id="histMore">Mostrar mais partidas (${hist.length - s.histN})</button>`;
+  }
+  body.innerHTML = html;
+}
+$("#sFilters").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  const g = b.parentElement.dataset.g; state.s[g] = b.dataset.v; state.s.all = false; state.s.histN = 12; renderStats();
+});
+$("#sBody").addEventListener("click", e => {
+  if (e.target.closest("#rkMore")){ state.s.all = !state.s.all; renderStats(); return; }
+  if (e.target.closest("#histMore")){ state.s.histN += 12; renderStats(); return; }
+  const r = e.target.closest("[data-jog]"); if (r) nav({jogador: r.dataset.jog});
+});
+
+/* ---------- JOGADORES ---------- */
+function statsDoJogador(j){
+  const nomes = new Set([j.nome, j.apelido].filter(Boolean));
+  let partidas = 0, vit = 0, pts = 0;
+  state.partidas.forEach(p => (p.detalhes || []).forEach(it => { if (nomes.has(it.Jogador)){ partidas++; if (it.Vencedor) vit++; pts += Number(it.Pontos || 0); } }));
+  return {partidas, vit, pts};
+}
+function renderPlayers(){
+  const body = $("#pBody");
+  if (!state.loaded.jogadores){
+    if (state.errors.jogadores) body.innerHTML = `<div class="msg"><b>Não consegui carregar os jogadores</b>${esc(state.errors.jogadores)}<br><button onclick="boot()">Tentar de novo</button></div>`;
+    return;
+  }
+  const q = norm(state.pq.trim());
+  const nDecks = {}; state.decksJog.forEach(d => { nDecks[d.jogador_nome] = (nDecks[d.jogador_nome] || 0) + 1; });
+  const list = state.jog.filter(j => !q || norm(j.nome + " " + (j.apelido || "")).includes(q));
+  if (!list.length){ body.innerHTML = `<div class="msg"><b>Nenhum jogador encontrado</b></div>`; return; }
+  body.innerHTML = `<div class="count">${list.length} jogador(es)</div><div class="pgrid">` + list.map(j => {
+    const n = nDecks[j.nome] || 0;
+    return `<button class="pcard" data-jog="${esc(j.nome)}">${avatar(displayName(j), j.foto_url, "")}<b>${esc(displayName(j))}</b><small>${n} deck${n === 1 ? "" : "s"}</small></button>`;
+  }).join("") + `</div>`;
+}
+$("#pBody").addEventListener("click", e => { const c = e.target.closest("[data-jog]"); if (c) nav({jogador: c.dataset.jog}); });
+let pqT; $("#pq").addEventListener("input", e => { $("#pSearchBox").classList.toggle("has", !!e.target.value); clearTimeout(pqT); pqT = setTimeout(() => { state.pq = e.target.value; renderPlayers(); }, 120); });
+$("#pqClr").onclick = () => { $("#pq").value = ""; $("#pSearchBox").classList.remove("has"); state.pq = ""; renderPlayers(); };
+
+function openPlayerSheet(key){
+  const j = state.jogByKey[key]; if (!j) return false;
+  state.curPlayer = j.nome;
+  $("#sheetPlayerTitle").textContent = displayName(j);
+  const st = statsDoJogador(j);
+  const decks = state.decksJog.filter(d => d.jogador_nome === j.nome);
+  const rows = decks.map(d => {
+    const cat = state.deckByName[d.nome_deck];
+    const cmds = [d.comandante_primario && "Primário: " + d.comandante_primario, d.comandante_secundario && "Secundário: " + d.comandante_secundario, d.comandante_adicional && "Adicional: " + d.comandante_adicional].filter(Boolean).join(" · ");
+    const pts = cat ? cat.pts : null;
+    return `<button class="drow" data-deck="${esc(d.nome_deck)}">${cat && cat.art ? imgTag(cat.art, cat.img, "", "") : `<span class="ph"></span>`}
+      <span><b>${esc(d.nome_deck)}</b><small>${esc(cmds)}</small></span>
+      <span class="sc" style="color:${scoreColor(pts)}">${pts != null ? Math.round(pts) : ""}</span></button>`;
+  }).join("");
+  $("#playerBody").innerHTML = `
+    <div class="pinfo">${avatar(displayName(j), j.foto_url, "big")}<div><h1>${esc(displayName(j))}</h1>
+      <p>Nome oficial: ${esc(j.nome)}</p><p>Apelido de mesa: ${esc(j.apelido || "Não possui")}</p></div></div>
+    <div class="kpis"><div class="kpi"><span>Partidas</span><b>${st.partidas}</b></div><div class="kpi"><span>Vitórias</span><b>${st.vit}</b></div><div class="kpi"><span>Pontos</span><b>${st.pts}</b></div></div>
+    <div class="tsec">Decks do arsenal</div>
+    <div style="margin:0 16px">${rows || `<div class="msg">Este jogador ainda não tem decks cadastrados.</div>`}</div>`;
+  $("#playerBody").onclick = e => { const d = e.target.closest("[data-deck]"); if (d) nav({deck: d.dataset.deck}); };
+  return true;
+}
+
+/* ---------- DECKS: filtros / ordem ---------- */
 function applyFilters(){
-  const q = norm(state.q.trim());
+  const q = norm(state.q.trim()); const chosen = state.chosenMap;
   let r = state.decks.filter(d => {
     if (q && !q.split(/\s+/).every(w => d.hay.includes(w))) return false;
     if (state.set && d.set !== state.set) return false;
-    if (state.avail === "free" && state.chosen[d.nome]) return false;
-    if (state.avail === "taken" && !state.chosen[d.nome]) return false;
+    if (state.avail === "free" && chosen[d.nome]) return false;
+    if (state.avail === "taken" && !chosen[d.nome]) return false;
     if (state.colors.size){
       for (const c of state.colors){
         if (c === "C"){ if (d.cores.length) return false; }
@@ -439,11 +799,9 @@ function applyFilters(){
   return r;
 }
 function activeFilterCount(){ return (state.colors.size ? 1 : 0) + (state.set ? 1 : 0) + (state.avail ? 1 : 0) + (state.sort !== "pts_desc" ? 1 : 0); }
-
-/* ---------- renderização da lista ---------- */
 function cardHTML(d){
   const rank = state.rankByName[d.nome];
-  const taken = state.chosen[d.nome];
+  const taken = state.chosenMap[d.nome];
   const cmd = d.cmds.join(" · ");
   const pips = (d.cores.length ? d.cores : ["C"]).map(c => pipHTML(c)).join("");
   return `<button class="card" data-deck="${esc(d.nome)}" aria-label="${esc(d.nome)}">
@@ -464,10 +822,15 @@ function renderRails(show){
   if (!show || !state.decks.length){ box.innerHTML = ""; return; }
   const top = [...state.decks].filter(d => d.pts != null).sort((a, b) => b.pts - a.pts).slice(0, 10);
   const recent = [...state.decks].sort((a, b) => String(b.data).localeCompare(String(a.data))).slice(0, 10);
-  const rail = (title, arr) => arr.length ? `<div class="rail-title">${title}</div><div class="rail">${arr.map(cardHTML).join("")}</div>` : "";
-  box.innerHTML = rail("★ Maiores pontuações", top) + rail("Lançamentos recentes", recent) + `<div class="rail-title">Todos os decks</div>`;
+  const rail = (title, arr) => arr.length ? `<div class="sect">${title}</div><div class="rail">${arr.map(cardHTML).join("")}</div>` : "";
+  box.innerHTML = rail("★ Maiores pontuações", top) + rail("Lançamentos recentes", recent) + `<div class="sect">Todos os decks</div>`;
 }
 function renderList(){
+  if (!state.loaded.catalogo){
+    if (state.errors.catalogo){ $("#rails").innerHTML = ""; $("#list").innerHTML = `<div class="msg"><b>Não consegui carregar os decks</b>Verifique a conexão. (${esc(state.errors.catalogo)})<br><button onclick="boot()">Tentar de novo</button></div>`; }
+    return;
+  }
+  state.chosenMap = chosenMap();
   state.filtered = applyFilters();
   state.shown = 0;
   const n = activeFilterCount();
@@ -476,10 +839,7 @@ function renderList(){
   renderRails(plain);
   $("#count").textContent = `${state.filtered.length} de ${state.decks.length} precons no catálogo`;
   const list = $("#list");
-  if (!state.filtered.length){
-    list.innerHTML = `<div class="msg"><b>Nenhum deck encontrado</b>Tente outra busca ou limpe os filtros.</div>`;
-    return;
-  }
+  if (!state.filtered.length){ list.innerHTML = `<div class="msg"><b>Nenhum deck encontrado</b>Tente outra busca ou limpe os filtros.</div>`; return; }
   list.innerHTML = `<div class="grid" id="grid"></div>`;
   more();
 }
@@ -492,46 +852,13 @@ function more(){
 }
 new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && state.shown < state.filtered.length) more(); }, {rootMargin: "800px"}).observe($("#sentinel"));
 
-/* ---------- carregamento (cache primeiro, rede depois) ---------- */
-const CK = "lcpc_catalogo_v1";
-function skeletonErr(msg, detail){
-  $("#rails").innerHTML = "";
-  $("#list").innerHTML = `<div class="msg"><b>${esc(msg)}</b>${esc(detail || "")}<br><button id="retry">Tentar de novo</button></div>`;
-  $("#retry").onclick = load;
-}
-async function load(){
-  if (CONFIG.SUPABASE_KEY.startsWith("COLE_AQUI")){
-    skeletonErr("Falta configurar a chave pública", "Edite o início do arquivo index.html e informe a chave anon do Supabase."); return;
-  }
-  let hadCache = false;
-  try {
-    const c = JSON.parse(localStorage.getItem(CK) || "null");
-    if (c && c.resumo && c.resumo.length){ prepare(c.resumo, c.escolhidos); buildFilterUI(); renderList(); route(); hadCache = true; }
-  } catch(e){}
-  try {
-    const [resumo, escolhidos] = await Promise.all([
-      api("v_catalogo_resumo?select=*"),
-      api("v_decks_escolhidos?select=*").catch(() => [])
-    ]);
-    const sig = JSON.stringify([resumo, escolhidos]);
-    let old = ""; try { const c = JSON.parse(localStorage.getItem(CK) || "null"); old = c ? JSON.stringify([c.resumo, c.escolhidos]) : ""; } catch(e){}
-    if (sig !== old){
-      try { localStorage.setItem(CK, JSON.stringify({t: Date.now(), resumo, escolhidos})); } catch(e){}
-      prepare(resumo, escolhidos); buildFilterUI(); renderList(); route();
-    }
-  } catch(e){
-    if (!hadCache) skeletonErr("Não consegui carregar os decks", "Verifique a conexão e tente novamente. (" + e.message + ")");
-  }
-}
-
-/* ---------- UI de filtros ---------- */
 function buildFilterUI(){
   const cc = $("#colorChips");
   cc.innerHTML = [...COLORS, "C"].map(c => `<button class="chip pipchip ${state.colors.has(c) ? "on" : ""}" data-c="${c}" aria-label="${COLOR_NAME[c]}" aria-pressed="${state.colors.has(c)}">${pipHTML(c)}</button>`).join("");
   const sel = $("#setSel");
   sel.innerHTML = `<option value="">Todas</option>` + state.sets.map(s => `<option ${s === state.set ? "selected" : ""} value="${esc(s)}">${esc(s)}</option>`).join("");
   $("#sort").value = state.sort;
-  document.querySelectorAll("#availChips .chip").forEach(b => b.classList.toggle("on", b.dataset.v === state.avail));
+  $$("#availChips .chip").forEach(b => b.classList.toggle("on", b.dataset.v === state.avail));
 }
 $("#colorChips").addEventListener("click", e => {
   const b = e.target.closest(".chip"); if (!b) return;
@@ -549,35 +876,175 @@ let qT; $("#q").addEventListener("input", e => {
   clearTimeout(qT); qT = setTimeout(() => { state.q = e.target.value; renderList(); }, 120);
 });
 $("#qClr").onclick = () => { $("#q").value = ""; $("#searchBox").classList.remove("has"); state.q = ""; renderList(); $("#q").focus(); };
-$("#btnSearch").onclick = () => { window.scrollTo({top: $("#searchBox").offsetTop - 80, behavior: "smooth"}); setTimeout(() => $("#q").focus(), 250); };
+
+/* ---------- TORNEIOS ---------- */
+const STATUS_PT = {CONFIGURANDO: "Em montagem", CLASSIFICATORIA: "Classificatória", MATA_MATA: "Mata-mata", FINALIZADO: "Finalizado"};
+function classSuico(nomes, confrontos){
+  const t = {}; nomes.forEach(n => { t[n] = {Pts: 0, V: 0, Elim: 0, J: 0}; });
+  confrontos.forEach(c => {
+    if (c.status !== "CONCLUIDO") return;
+    (c.jogadores || []).forEach(info => {
+      const n = info.jogador; if (!(n in t) || info.wo) return;
+      t[n].J++; t[n].Elim += info.eliminacoes || 0;
+      if (n === c.vencedor){ t[n].V++; t[n].Pts += 3; }
+    });
+  });
+  return Object.entries(t).map(([Jogador, s]) => ({Jogador, ...s})).sort((a, b) => b.Pts - a.Pts || b.Elim - a.Elim);
+}
+function avancantesMesa(c){
+  const venc = c.vencedor;
+  const outros = (c.jogadores || []).filter(i => i.jogador !== venc && !i.wo).sort((a, b) => (b.eliminacoes || 0) - (a.eliminacoes || 0));
+  return [venc, outros.length ? outros[0].jogador : null];
+}
+function bracketHTML(mm){
+  const rodadas = [...new Set(mm.map(c => c.rodada))].sort((a, b) => a - b);
+  const final = Math.max(...rodadas);
+  const labels = ["Final", "Semifinal", "Quartas de final", "Oitavas de final"];
+  const rot = r => { const d = final - r; return d < labels.length ? labels[d] : "Rodada " + r; };
+  return `<div class="bracket">` + rodadas.map(r => `<div class="bcol"><h6>${esc(rot(r))}</h6>` + mm.filter(c => c.rodada === r).map(c => {
+    const venc = c.vencedor; let segundo = null; if (c.status === "CONCLUIDO") segundo = avancantesMesa(c)[1];
+    return `<div class="bm">` + (c.jogadores || []).map(i => {
+      const n = i.jogador;
+      if (n === venc) return `<span class="g">🥇 ${esc(n)}</span>`;
+      if (n === segundo) return `<span class="s">🥈 ${esc(n)}</span>`;
+      return `<span class="${venc ? "o" : ""}">${esc(n)}</span>`;
+    }).join("") + `</div>`;
+  }).join("") + `</div>`).join("") + `</div>`;
+}
+function renderTorneios(){
+  const body = $("#tBody");
+  if (!state.loaded.torneios){
+    if (state.errors.torneios) body.innerHTML = `<div class="msg"><b>Não consegui carregar os torneios</b>${esc(state.errors.torneios)}<br><button onclick="boot()">Tentar de novo</button></div>`;
+    return;
+  }
+  if (!state.torneios.length){ body.innerHTML = `<div class="msg"><b>Nenhum torneio registrado ainda</b></div>`; return; }
+  const cnt = {}; state.tpart.forEach(p => { cnt[p.torneio_id] = (cnt[p.torneio_id] || 0) + 1; });
+  body.innerHTML = `<div class="tlist">` + state.torneios.slice().sort((a, b) => b.id - a.id).map(t => `
+    <button class="tcard" data-t="${t.id}"><span class="st ${esc(t.status)}">${esc(STATUS_PT[t.status] || t.status)}</span>
+      <h3>${esc(t.nome)}</h3>
+      <span class="meta"><span>${cnt[t.id] || 0} participantes</span><span>${esc(t.modo_jogo || "")}</span><span>${t.qtd_classificados} vão ao mata-mata</span></span></button>`).join("") + `</div>`;
+}
+$("#tBody").addEventListener("click", e => { const c = e.target.closest("[data-t]"); if (c) nav({torneio: c.dataset.t}); });
+
+function openTorneioSheet(id){
+  const t = state.torneios.find(x => String(x.id) === String(id)); if (!t) return false;
+  state.curTorneio = String(t.id);
+  $("#sheetTorneioTitle").textContent = t.nome;
+  const body = $("#torneioBody");
+  body.innerHTML = `<div class="loadbox">Carregando torneio…</div>`;
+  api(`v_torneio_confrontos_publico?torneio_id=eq.${encodeURIComponent(t.id)}&order=rodada.asc,id.asc&select=*`).then(conf => {
+    if (state.curTorneio !== String(t.id)) return;
+    state.tconf[t.id] = conf; renderTorneioDetail(t, conf);
+  }).catch(e => {
+    if (state.curTorneio !== String(t.id)) return;
+    body.innerHTML = `<div class="loadbox">Não consegui carregar (${esc(e.message)}).</div>`;
+  });
+  return true;
+}
+function renderTorneioDetail(t, conf){
+  const part = state.tpart.filter(p => String(p.torneio_id) === String(t.id));
+  const classif = conf.filter(c => c.fase === "CLASSIFICATORIA");
+  const mm = conf.filter(c => c.fase === "MATA_MATA");
+  const nomes = part.map(p => p.jogador_nome);
+  let html = `<div style="padding:18px 16px 0"><span class="st ${esc(t.status)}">${esc(STATUS_PT[t.status] || t.status)}</span>
+    <h1 style="font-family:var(--serif);font-size:26px;margin:8px 0 4px">${esc(t.nome)}</h1>
+    <div style="color:var(--muted)">${esc(t.modo_jogo || "")} · ${t.qtd_classificados} classificados para o mata-mata</div></div>`;
+  if (t.status === "FINALIZADO" && mm.length){
+    const rf = Math.max(...mm.map(c => c.rodada));
+    const fin = mm.find(c => c.rodada === rf);
+    if (fin && fin.status === "CONCLUIDO"){ const [camp, vice] = avancantesMesa(fin); html += `<div class="champ"><b>🏆 ${esc(camp)}</b><div>Campeão · 🥈 Vice: <strong>${esc(vice || "—")}</strong></div></div>`; }
+  }
+  if (mm.length){
+    html += `<div class="tsec">Chaveamento</div>${bracketHTML(mm)}<div class="bcap">🥇 vencedor da mesa · 🥈 segundo colocado (mais eliminações entre os demais) — ambos avançam</div>`;
+  }
+  if (classif.length){
+    const tab = classSuico(nomes, classif);
+    html += `<div class="tsec">Classificação da fase classificatória</div><div class="tblwrap" style="padding:0 16px"><table class="tbl"><thead><tr><th>#</th><th>Jogador</th><th class="n">Pts</th><th class="n">V</th><th class="n">Elim</th><th class="n">J</th></tr></thead><tbody>` +
+      tab.map((r, i) => `<tr class="${i < t.qtd_classificados ? "w" : ""}"><td>${i + 1}</td><td>${esc(r.Jogador)}</td><td class="n">${r.Pts}</td><td class="n">${r.V}</td><td class="n">${r.Elim}</td><td class="n">${r.J}</td></tr>`).join("") +
+      `</tbody></table></div><div class="bcap" style="margin-top:6px">Pts = 3 por vitória · Elim = eliminações causadas (usado só como desempate) · em destaque, quem estaria no mata-mata</div>`;
+    const rods = [...new Set(classif.map(c => c.rodada))].sort((a, b) => b - a);
+    html += `<div class="tsec">Mesas por rodada</div>` + rods.map((r, idx) => `<details class="rod" ${idx === 0 && t.status === "CLASSIFICATORIA" ? "open" : ""}><summary>Rodada ${r}<span class="chev" style="margin-left:auto;color:var(--muted)">▾</span></summary><div class="rb">` +
+      classif.filter(c => c.rodada === r).map(c => {
+        const nm = (c.jogadores || []).map(i => i.jogador);
+        if (c.status === "CONCLUIDO"){
+          const det = (c.jogadores || []).map(i => `${i.jogador}: ${i.eliminacoes || 0} elim${i.wo ? " (WO)" : ""}`).join(" · ");
+          return `<div class="mesa"><span class="vs">${esc(nm.join(" vs "))}</span><br><span class="ok">✅ Vencedor: <b>${esc(c.vencedor)}</b></span><small>${esc(det)}</small></div>`;
+        }
+        return `<div class="mesa"><span class="vs">${esc(nm.join(" vs "))}</span><small>⏳ aguardando resultado</small></div>`;
+      }).join("") + `</div></details>`).join("");
+  }
+  html += `<div class="tsec">Participantes</div>`;
+  html += part.length ? part.map(p => {
+    const j = state.jogByKey[p.jogador_nome]; const cat = state.deckByName[p.deck_escolhido];
+    return `<div class="prow">${avatar(p.jogador_nome, j && j.foto_url, "")}<div><b>${esc(p.jogador_nome)}</b><small>${esc(p.deck_escolhido || "")}${p.comandante_escolhido ? " · " + esc(p.comandante_escolhido) : ""}</small></div></div>`;
+  }).join("") : `<div class="msg" style="margin:0 16px">Nenhum participante inscrito ainda.</div>`;
+  $("#torneioBody").innerHTML = html;
+}
 
 /* ---------- menu ---------- */
 function menu(on){ $("#drawer").classList.toggle("on", on); $("#drawerBg").classList.toggle("on", on); $("#btnMenu").setAttribute("aria-expanded", on); }
 $("#btnMenu").onclick = () => menu(!$("#drawer").classList.contains("on"));
 $("#drawerBg").onclick = () => menu(false);
-$("#lnkStats").href = $("#lnkJog").href = $("#lnkTor").href = $("#lnkAdm").href = CONFIG.APP_URL;
+$("#drawer").addEventListener("click", e => { if (e.target.closest("a[data-t]")) menu(false); });
+$("#lnkAdm").href = CONFIG.APP_URL;
 
 /* ---------- navegação por hash (o botão voltar do celular funciona) ---------- */
-function readHash(){ const p = new URLSearchParams(location.hash.slice(1)); return {deck: p.get("deck"), card: p.get("card") == null ? null : Number(p.get("card"))}; }
-function hashOf(deck, card){ const p = new URLSearchParams(); if (deck) p.set("deck", deck); if (card != null) p.set("card", card); return "#" + p.toString(); }
-function go(deck, card, replace){
-  const h = deck ? hashOf(deck, card) : location.pathname + location.search;
-  if (replace) history.replaceState(null, "", h); else history.pushState(null, "", h);
+const KEYS = ["tab", "jogador", "torneio", "deck", "card"];
+function readParams(){ const p = new URLSearchParams(location.hash.slice(1)); const o = {}; KEYS.forEach(k => { o[k] = p.get(k); }); return o; }
+function hashOf(o){ const p = new URLSearchParams(); KEYS.forEach(k => { if (o[k] != null && o[k] !== "") p.set(k, o[k]); }); const s = p.toString(); return s ? "#" + s : location.pathname + location.search; }
+function nav(patch, opts){
+  const cur = readParams(); const next = {...cur, ...patch};
+  const h = hashOf(next);
+  if (opts && opts.replace) history.replaceState(history.state, "", h); else history.pushState({app: true}, "", h);
   route();
+}
+function closeLayer(keys){
+  if (history.state && history.state.app) history.back();
+  else { const patch = {}; keys.forEach(k => { patch[k] = null; }); nav(patch, {replace: true}); }
 }
 window.addEventListener("hashchange", route);
 window.addEventListener("popstate", route);
+$$("[data-close]").forEach(b => b.onclick = () => {
+  const w = b.dataset.close;
+  closeLayer(w === "deck" ? ["deck", "card"] : w === "jogador" ? ["jogador"] : ["torneio"]);
+});
+$("#bnav").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) nav({tab: b.dataset.t, jogador: null, torneio: null, deck: null, card: null}, {replace: true}); });
 
-function route(){
-  const {deck, card} = readHash();
-  if (!deck){ closeSheetUI(); return; }
-  if (!state.decks.length) return; // volta a rodar quando os dados chegarem
-  const d = state.decks.find(x => x.nome === deck);
-  if (!d){ closeSheetUI(); return; }
-  if (state.cur !== deck){ openSheetUI(d); }
-  if (card != null && state.cardList.length && state.cardList[card]) showViewer(card); else hideViewer();
+let lastTab = null;
+function setTab(tab){
+  $$(".tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + tab));
+  $$("#bnav button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+  $$("#drawer a[data-t]").forEach(a => a.classList.toggle("cur", a.dataset.t === tab));
+  document.title = "Liga LCPC · " + TAB_TITLES[tab];
+  if (lastTab !== tab){ if (lastTab) window.scrollTo({top: 0, behavior: "instant"}); lastTab = tab; }
 }
-function closeSheetUI(){ $("#sheet").classList.remove("on"); $("#viewer").classList.remove("on"); document.body.classList.remove("lock"); state.cur = null; }
+function setSheet(id, on){ $(id).classList.toggle("on", on); }
+function route(){
+  const p = readParams();
+  const tab = TABS.includes(p.tab) ? p.tab : "statistics";
+  setTab(tab);
+
+  // jogador
+  if (p.jogador && state.loaded.jogadores){ if (state.curPlayer !== p.jogador || !$("#sheetPlayer").classList.contains("on")){ if (openPlayerSheet(p.jogador)){ setSheet("#sheetPlayer", true); $("#sheetPlayer").scrollTop = 0; } } }
+  else if (!p.jogador){ setSheet("#sheetPlayer", false); state.curPlayer = null; }
+
+  // torneio
+  if (p.torneio && state.loaded.torneios){ if (state.curTorneio !== String(p.torneio) || !$("#sheetTorneio").classList.contains("on")){ if (openTorneioSheet(p.torneio)){ setSheet("#sheetTorneio", true); $("#sheetTorneio").scrollTop = 0; } else setSheet("#sheetTorneio", false); } }
+  else if (!p.torneio){ setSheet("#sheetTorneio", false); state.curTorneio = null; }
+
+  // deck
+  if (p.deck && state.loaded.catalogo){
+    const d = state.deckByName[p.deck];
+    if (!d){ setSheet("#sheetDeck", false); state.curDeck = null; }
+    else if (state.curDeck !== p.deck || !$("#sheetDeck").classList.contains("on")){ openDeckSheet(d); }
+  } else if (!p.deck){ setSheet("#sheetDeck", false); state.curDeck = null; }
+
+  const card = p.card == null ? null : Number(p.card);
+  if (p.deck && card != null && state.cardList.length && state.cardList[card]) showViewer(card); else hideViewer();
+
+  const anySheet = ["#sheetPlayer", "#sheetTorneio", "#sheetDeck"].some(s => $(s).classList.contains("on"));
+  document.body.classList.toggle("lock", anySheet);
+}
 
 /* ---------- detalhe do deck ---------- */
 const BLOCKS = [["comandante","Comandante"],["criaturas","Criaturas"],["planeswalkers","Planeswalkers"],["magicas instantaneas","Mágicas Instantâneas"],["feiticos","Feitiços"],["artefatos","Artefatos"],["encantamentos","Encantamentos"],["batalhas","Batalhas"],["terrenos","Terrenos"],["outros","Outros"]];
@@ -592,13 +1059,13 @@ function groupCards(cartas){
 function deckText(nome, cartas){
   return `// ${nome}\n\n` + [...cartas].sort((a, b) => ptCollator.compare(a.nome, b.nome)).map(c => `${c.quantidade || 1} ${c.nome}`).join("\n");
 }
-async function openSheetUI(d){
-  state.cur = d.nome; state.cardList = [];
-  const sheet = $("#sheet"); sheet.classList.add("on"); sheet.scrollTop = 0; document.body.classList.add("lock");
-  $("#sheetTitle").textContent = d.nome;
-  const who = state.chosen[d.nome];
+async function openDeckSheet(d){
+  state.curDeck = d.nome; state.cardList = [];
+  const sheet = $("#sheetDeck"); sheet.classList.add("on"); sheet.scrollTop = 0;
+  $("#sheetDeckTitle").textContent = d.nome;
+  const who = (state.chosenMap || chosenMap())[d.nome];
   const rank = state.rankByName[d.nome];
-  $("#sheetBody").innerHTML = `
+  $("#deckBody").innerHTML = `
     <div class="dhero">${d.art ? imgTag(d.art, d.img, "", "") : ""}</div>
     <div class="dhead">
       <h1>${esc(d.nome)}</h1>
@@ -610,24 +1077,25 @@ async function openSheetUI(d){
       <div class="kpi"><span>Posição</span><b>${rank ? "#" + rank : "—"}</b></div>
       <div class="kpi"><span>Média liga</span><b>${state.avg != null ? Math.round(state.avg) : "—"}</b></div>
     </div>
-    <div class="who">${who ? "Escolhido por: <b>" + esc(who.join(", ")) + "</b>" : "Deck livre: ainda ninguém escolheu."}</div>
+    <div class="who">${who ? "Escolhido por: " + who.map(w => `<button data-jog="${esc(w.key)}">${esc(w.nome)}</button>`).join(", ") : "Deck livre: ainda ninguém escolheu."}</div>
     <div class="loadbox" id="dLoad">Carregando lista de cartas…</div>`;
-  const body = $("#sheetBody");
+  $("#deckBody").querySelectorAll(".who [data-jog]").forEach(b => b.onclick = () => nav({jogador: b.dataset.jog, deck: null, card: null}));
+  const body = $("#deckBody");
   try {
     let det = state.detail[d.nome];
     if (!det){
       const rows = await api(`v_catalogo_detalhe?nome=eq.${encodeURIComponent(d.nome)}&select=cartas`);
       det = (rows[0] && rows[0].cartas) || []; state.detail[d.nome] = det;
     }
-    if (state.cur !== d.nome) return;
-    renderDetail(d, det, body);
+    if (state.curDeck !== d.nome) return;
+    renderDeckDetail(d, det, body);
   } catch(e){
-    if (state.cur !== d.nome) return;
+    if (state.curDeck !== d.nome) return;
     $("#dLoad").innerHTML = `Não consegui carregar a lista (${esc(e.message)}).<br><button class="btn pri" style="padding:0 20px;margin-top:10px" id="dRetry">Tentar de novo</button>`;
-    $("#dRetry").onclick = () => { state.cur = null; openSheetUI(d); };
+    $("#dRetry").onclick = () => { state.curDeck = null; openDeckSheet(d); };
   }
 }
-function renderDetail(d, cartas, body){
+function renderDeckDetail(d, cartas, body){
   const groups = groupCards(cartas);
   state.cardList = groups.flatMap(([, arr]) => arr);
   const idx = new Map(); state.cardList.forEach((c, i) => idx.set(c, i));
@@ -661,15 +1129,15 @@ function renderDetail(d, cartas, body){
     body.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b));
     $("#dView").innerHTML = b.dataset.m === "gal" ? galHTML : listHTML;
   });
-  $("#dView").onclick = e => { const b = e.target.closest("[data-i]"); if (b) openCard(Number(b.dataset.i)); };
-  const {card} = readHash(); if (card != null && state.cardList[card]) showViewer(card);
+  $("#dView").onclick = e => { const b = e.target.closest("[data-i]"); if (b) nav({card: b.dataset.i}); };
+  const {card} = readParams(); if (card != null && state.cardList[Number(card)]) showViewer(Number(card));
 }
-$("#sheetClose").onclick = () => { if (state.deckPushed){ state.deckPushed = false; history.back(); } else go(null, null, true); };
-$("#list").addEventListener("click", cardClick); $("#rails").addEventListener("click", cardClick);
-function cardClick(e){ const c = e.target.closest("[data-deck]"); if (!c) return; state.deckPushed = true; go(c.dataset.deck, null, false); }
+document.addEventListener("click", e => {
+  const c = e.target.closest("#tab-decks [data-deck], #tab-statistics [data-deck]"); if (c) nav({deck: c.dataset.deck});
+  const d = e.target.closest("#playerBody [data-deck]"); if (d) { /* tratado no próprio painel */ }
+});
 
 /* ---------- visualizador ---------- */
-function openCard(i){ state.cardPushed = true; go(state.cur, i, false); }
 function showViewer(i){
   const c = state.cardList[i]; if (!c) return;
   const v = $("#viewer"); v.classList.add("on"); v.scrollTop = 0; state.vi = i;
@@ -678,25 +1146,52 @@ function showViewer(i){
   $("#vPos").textContent = `${i + 1} / ${state.cardList.length}`;
   $("#vPrev").disabled = i === 0; $("#vNext").disabled = i === state.cardList.length - 1;
   $("#vPrev").style.opacity = i === 0 ? .4 : 1; $("#vNext").style.opacity = i === state.cardList.length - 1 ? .4 : 1;
-  const o = $("#vOracle"); o.innerHTML = (c.type_line ? `<em>${esc(c.type_line)}</em>` : "") + esc(c.oracle_text || "Sem texto de habilidades registrado.");
+  $("#vOracle").innerHTML = (c.type_line ? `<em>${esc(c.type_line)}</em>` : "") + esc(c.oracle_text || "Sem texto de habilidades registrado.");
   $("#vDet").open = false;
   [i - 1, i + 1].forEach(j => { const n = state.cardList[j]; if (n && n.imagem_url){ const p = new Image(); p.src = n.imagem_url; } });
 }
 function hideViewer(){ $("#viewer").classList.remove("on"); }
-function stepCard(d){ const j = state.vi + d; if (j < 0 || j >= state.cardList.length) return; go(state.cur, j, true); }
+function stepCard(d){ const j = state.vi + d; if (j < 0 || j >= state.cardList.length) return; nav({card: j}, {replace: true}); }
 $("#vPrev").onclick = () => stepCard(-1); $("#vNext").onclick = () => stepCard(1);
-$("#vClose").onclick = () => { if (state.cardPushed){ state.cardPushed = false; history.back(); } else go(state.cur, null, true); };
+$("#vClose").onclick = () => closeLayer(["card"]);
 let tx = null;
 $("#vImgBox").addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, {passive: true});
 $("#vImgBox").addEventListener("touchend", e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) stepCard(dx < 0 ? 1 : -1); });
 document.addEventListener("keydown", e => {
   if ($("#viewer").classList.contains("on")){
     if (e.key === "ArrowRight") stepCard(1); else if (e.key === "ArrowLeft") stepCard(-1); else if (e.key === "Escape") $("#vClose").click();
-  } else if (e.key === "Escape" && $("#sheet").classList.contains("on")) $("#sheetClose").click();
-  else if (e.key === "Escape") menu(false);
+  } else if (e.key === "Escape"){
+    if ($("#sheetDeck").classList.contains("on")) closeLayer(["deck", "card"]);
+    else if ($("#sheetPlayer").classList.contains("on")) closeLayer(["jogador"]);
+    else if ($("#sheetTorneio").classList.contains("on")) closeLayer(["torneio"]);
+    else menu(false);
+  }
 });
 
-load();
+/* ---------- inicialização ---------- */
+function renderAll(){
+  if (state.loaded.catalogo){ buildFilterUI(); }
+  renderList(); renderStats(); renderPlayers(); renderTorneios();
+  route();
+}
+async function boot(){
+  if (CONFIG.SUPABASE_KEY.startsWith("COLE_AQUI")){
+    $("#sBody").innerHTML = `<div class="msg"><b>Falta configurar a chave pública</b>Edite o início do arquivo index.html e informe a chave do Supabase.</div>`; route(); return;
+  }
+  const jobs = [
+    loadRes("catalogo", "v_catalogo_resumo?select=*", d => { prepCatalogo(d); }),
+    loadRes("jogadores", "v_jogadores_publico?select=*", d => { prepJogadores(d); }),
+    loadRes("decksjog", "v_decks_jogadores?select=*", d => { prepEscolhidos(d); }),
+    loadRes("partidas", "v_partidas_publico?select=*&order=id.asc", d => { state.partidas = d || []; }),
+    loadRes("torneios", "v_torneios_publico?select=*&order=id.desc", d => { state.torneios = d || []; }),
+    loadRes("tpart", "v_torneio_participantes_publico?select=*", d => { state.tpart = d || []; })
+  ];
+  jobs.forEach(j => j.then(renderAll));   // pinta cada parte assim que chega
+  await Promise.all(jobs);
+  renderAll();
+}
+window.addEventListener("DOMContentLoaded", () => { route(); });
+boot();
 </script>
 </body>
 </html>
