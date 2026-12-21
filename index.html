@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Liga LCPC</title>
 <meta name="description" content="Liga Commander Pré-Con: classificação, jogadores, decks precon e torneios.">
-<meta name="theme-color" content="#0a1120">
+<meta name="theme-color" content="#07130f">
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,8 +13,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0a1120; --bg2:#0e172a; --surface:#131d33; --surface2:#1a2742; --line:#25334f;
-  --text:#e9eef7; --muted:#8c9ab3; --gold:#e8b95a; --gold2:#f6d58a;
+  --bg:#07130f; --bg2:#0b1c16; --surface:#102a21; --surface2:#173a2d; --line:#1f4a39;
+  --text:#e6f5ee; --muted:#86a898; --sub:#b3d1c3; --gold:#3ddc97; --gold2:#9af0c6; --on-acc:#03210f;
+  --acc-rgb:61,220,151; --bg-rgb:7,19,15; --deep-rgb:4,12,9; --deep:#020a07; --glow-rgb:30,160,110;
+  --hero1:#12382a; --hero2:#0b2219; --hero3:#16301f;
   --good:#00cc66; --bad:#ff4444;
   --radius:16px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
   --serif:'Cinzel',Georgia,'Times New Roman',serif;
@@ -23,7 +25,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.45;
-  background-image:radial-gradient(900px 500px at 85% -10%,rgba(232,185,90,.10),transparent 60%),radial-gradient(700px 500px at -10% 10%,rgba(70,110,200,.14),transparent 60%);
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(var(--acc-rgb),.10),transparent 60%),radial-gradient(700px 500px at -10% 10%,rgba(var(--glow-rgb),.14),transparent 60%);
   background-attachment:fixed;min-height:100vh}
 body.lock{overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -32,7 +34,7 @@ a{color:var(--gold)}
 
 /* ---------- topo ---------- */
 header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;
-  padding:calc(10px + var(--safe-t)) 14px 10px;background:rgba(10,17,32,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  padding:calc(10px + var(--safe-t)) 14px 10px;background:rgba(var(--bg-rgb),.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);min-width:0}
 .brand img{height:34px;width:auto;display:block}
@@ -44,7 +46,7 @@ header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:
 .icon-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- navegação inferior ---------- */
-.bnav{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(10,17,32,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(var(--bg-rgb),.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
 .bnav button{position:relative;border:0;background:none;padding:9px 0 8px;display:grid;justify-items:center;gap:3px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.02em}
 .bnav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bnav button.on{color:var(--gold2)}
@@ -69,14 +71,14 @@ main{max-width:1100px;margin:0 auto;padding:18px 14px calc(96px + var(--safe-b))
 .tab{display:none}.tab.on{display:block;animation:fade .2s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .hero{position:relative;overflow:hidden;border-radius:20px;padding:20px 18px;margin-bottom:14px;border:1px solid var(--line);
-  background:linear-gradient(135deg,#16233f 0%,#0f1a30 55%,#1b1830 100%)}
+  background:linear-gradient(135deg,var(--hero1) 0%,var(--hero2) 55%,var(--hero3) 100%)}
 .hero::before{content:"";position:absolute;inset:-40% -20% auto auto;width:360px;height:360px;border-radius:50%;
-  background:radial-gradient(circle,rgba(232,185,90,.28),transparent 65%);animation:drift 12s ease-in-out infinite alternate}
+  background:radial-gradient(circle,rgba(var(--acc-rgb),.28),transparent 65%);animation:drift 12s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(-40px,30px) scale(1.1)}}
 .hero .kick{display:flex;align-items:center;gap:8px;color:var(--gold);font-size:11px;letter-spacing:.2em;font-weight:700;text-transform:uppercase}
 .hero .kick::before{content:"";width:22px;height:2px;background:var(--gold)}
 .hero h1{position:relative;font-family:var(--serif);font-size:30px;margin:4px 0 4px;letter-spacing:.04em}
-.hero p{position:relative;margin:0;color:#b6c2d9;max-width:46ch}
+.hero p{position:relative;margin:0;color:var(--sub);max-width:46ch}
 
 .search{position:relative;margin:0 0 10px}
 .search input{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);
@@ -89,7 +91,7 @@ main{max-width:1100px;margin:0 auto;padding:18px 14px calc(96px + var(--safe-b))
 details.filters,details.about{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:10px}
 details.filters>summary,details.about>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;font-weight:600}
 details>summary::-webkit-details-marker{display:none}
-details.filters>summary .badge{background:var(--gold);color:#241a05;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700}
+details.filters>summary .badge{background:var(--gold);color:var(--on-acc);border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700}
 details>summary .chev{margin-left:auto;transition:transform .2s;color:var(--muted)}
 details[open]>summary .chev{transform:rotate(180deg)}
 .fbody{padding:0 14px 14px;display:grid;gap:14px}
@@ -100,12 +102,12 @@ select{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);ba
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
 .chips.scroll::-webkit-scrollbar{display:none}
 .chip{border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px;white-space:nowrap}
-.chip.on{background:var(--gold);border-color:var(--gold);color:#241a05;font-weight:700}
+.chip.on{background:var(--gold);border-color:var(--gold);color:var(--on-acc);font-weight:700}
 .chip.pipchip{padding:6px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
-.chip.pipchip.on{box-shadow:0 0 0 3px rgba(232,185,90,.55);background:var(--bg2)}
+.chip.pipchip.on{box-shadow:0 0 0 3px rgba(var(--acc-rgb),.55);background:var(--bg2)}
 .chip.pipchip:not(.on){opacity:.55}
 .linkbtn{background:none;border:0;color:var(--gold);padding:6px 0;text-align:left;font-weight:600}
-.about .abody{padding:0 16px 16px;color:#c8d2e5}
+.about .abody{padding:0 16px 16px;color:var(--sub)}
 .about .abody p{margin:0 0 12px}
 .count{color:var(--muted);font-size:13px;margin:6px 2px 14px}
 .sect{display:flex;align-items:center;gap:8px;margin:22px 2px 10px;font-family:var(--serif);letter-spacing:.08em;font-size:15px;text-transform:uppercase;color:var(--gold2)}
@@ -124,17 +126,17 @@ select{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);ba
   background:var(--surface);aspect-ratio:16/10;padding:0;isolation:isolate;transition:transform .15s,border-color .15s}
 .card:hover{border-color:#3a4d75;transform:translateY(-2px)}
 .card:active{transform:scale(.985)}
-.card .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;background:linear-gradient(135deg,#1c2b4a,#2a1f3f)}
-.card .shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(7,12,24,.15) 0%,rgba(7,12,24,.25) 35%,rgba(7,12,24,.92) 100%)}
-.card .rank{position:absolute;top:10px;left:10px;background:rgba(7,12,24,.75);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:3px 9px;font-weight:700;font-size:13px;backdrop-filter:blur(4px)}
-.card .taken{position:absolute;top:10px;right:10px;background:rgba(232,185,90,.92);color:#241a05;border-radius:99px;padding:3px 10px;font-weight:700;font-size:11px;letter-spacing:.03em}
+.card .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;background:linear-gradient(135deg,var(--surface2),var(--bg2))}
+.card .shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(var(--deep-rgb),.15) 0%,rgba(var(--deep-rgb),.25) 35%,rgba(var(--deep-rgb),.92) 100%)}
+.card .rank{position:absolute;top:10px;left:10px;background:rgba(var(--deep-rgb),.75);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:3px 9px;font-weight:700;font-size:13px;backdrop-filter:blur(4px)}
+.card .taken{position:absolute;top:10px;right:10px;background:rgba(var(--acc-rgb),.92);color:var(--on-acc);border-radius:99px;padding:3px 10px;font-weight:700;font-size:11px;letter-spacing:.03em}
 .card .info{position:absolute;left:0;right:0;bottom:0;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:end}
 .card h3{margin:0;font-size:17px;line-height:1.2;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.7);grid-column:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.card .cmd{grid-column:1;color:#c3cde0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .cmd{grid-column:1;color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .pips{grid-column:1;margin-top:4px;display:flex;gap:3px}
 .card .score{grid-column:2;grid-row:1/4;text-align:right;align-self:end}
 .card .score b{display:block;font-size:30px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 10px rgba(0,0,0,.8)}
-.card .score span{font-size:11px;color:#b7c2d8;letter-spacing:.06em;text-transform:uppercase}
+.card .score span{font-size:11px;color:var(--sub);letter-spacing:.06em;text-transform:uppercase}
 
 /* ---------- símbolos de mana ---------- */
 .pip{display:inline-grid;place-items:center;width:1.25em;height:1.25em;border-radius:50%;font-size:12px;font-weight:700;line-height:1;vertical-align:-.28em;
@@ -148,9 +150,9 @@ select{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);ba
 .skel{aspect-ratio:16/10;border-radius:var(--radius);background:linear-gradient(100deg,var(--surface) 30%,var(--surface2) 50%,var(--surface) 70%);background-size:200% 100%;animation:sh 1.3s linear infinite}
 .skel.s{aspect-ratio:auto;height:64px}
 @keyframes sh{to{background-position:-200% 0}}
-.msg{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:20px;text-align:center;color:#c3cde0}
+.msg{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:20px;text-align:center;color:var(--sub)}
 .msg b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
-.msg button{margin-top:12px;border:0;background:var(--gold);color:#241a05;font-weight:700;border-radius:12px;padding:11px 20px}
+.msg button{margin-top:12px;border:0;background:var(--gold);color:var(--on-acc);font-weight:700;border-radius:12px;padding:11px 20px}
 .sentinel{height:60px}
 
 /* ---------- statistics ---------- */
@@ -164,7 +166,7 @@ select{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);ba
 .rk{display:grid;gap:8px}
 .rkrow{position:relative;display:grid;grid-template-columns:30px 44px 1fr auto;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;text-align:left;width:100%}
 .rkrow.top{padding-top:11px;padding-bottom:11px}
-.rkrow .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(232,185,90,.20),rgba(232,185,90,.04));z-index:0}
+.rkrow .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(var(--acc-rgb),.20),rgba(var(--acc-rgb),.04));z-index:0}
 .rkrow>*:not(.fill){position:relative;z-index:1}
 .rkrow .pos{text-align:center;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .rkrow.top .pos{font-size:20px}
@@ -182,7 +184,7 @@ details.match{border:1px solid var(--line);border-radius:14px;background:var(--s
 details.match>summary{list-style:none;padding:12px 14px;cursor:pointer;display:grid;gap:4px}
 details.match .l1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 details.match .id{font-weight:700}
-.tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:#b7c2d8;background:var(--bg2)}
+.tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--sub);background:var(--bg2)}
 details.match .win{color:var(--gold2);font-size:14px}
 .tblwrap{overflow-x:auto;padding:0 12px 12px}
 table.tbl{width:100%;border-collapse:collapse;font-size:14px}
@@ -190,6 +192,28 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .tbl td{padding:9px 8px;border-bottom:1px solid rgba(37,51,79,.6);vertical-align:top}
 .tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
 .tbl tr.w td{color:var(--gold2);font-weight:600}
+
+
+/* ---------- gráficos ---------- */
+.cbox{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:12px 12px 10px;margin-bottom:12px}
+.cbox h4{margin:2px 4px 6px;font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.03em}
+svg.chart{width:100%;height:auto;display:block}
+.chart text{font-family:var(--sans);fill:var(--sub);font-size:9.5px}
+.chart .cv{fill:#e9eef7;font-weight:700;font-size:10.5px}
+.chart .gl{stroke:rgba(140,154,179,.18);stroke-width:1}
+.chart .ax{fill:#6f7d97;font-size:9px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 4px 2px;font-size:13px;color:var(--sub)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.leg b{color:var(--text);font-variant-numeric:tabular-nums}
+.donutwrap{display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center}
+.donutwrap .leg{display:grid;gap:6px;margin:0}
+
+/* ---------- sobre a liga ---------- */
+.prose{max-width:62ch;margin:0 auto;padding:4px 4px 0;font-size:16.5px;line-height:1.7;color:var(--sub)}
+.prose p{margin:0 0 18px}
+.prose .sign{margin-top:26px;color:var(--text)}
+.prose .sign strong{font-family:var(--serif);color:var(--gold2);letter-spacing:.02em}
+.prose .bless{font-family:var(--serif);font-size:19px;color:var(--gold);text-align:center;margin-top:28px}
 
 /* ---------- jogadores ---------- */
 .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -201,28 +225,28 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .pcard small{color:var(--muted)}
 .drow{display:grid;grid-template-columns:78px 1fr auto;gap:12px;align-items:center;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:8px;text-align:left;margin-bottom:8px}
 .drow:active{background:var(--surface2)}
-.drow img,.drow .ph{width:78px;height:54px;border-radius:9px;object-fit:cover;background:linear-gradient(135deg,#1c2b4a,#2a1f3f)}
+.drow img,.drow .ph{width:78px;height:54px;border-radius:9px;object-fit:cover;background:linear-gradient(135deg,var(--surface2),var(--bg2))}
 .drow b{display:block;line-height:1.2}
 .drow small{color:var(--muted);display:block;margin-top:2px;overflow-wrap:anywhere}
 .drow .sc{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;padding-right:6px}
 .pinfo{display:flex;align-items:center;gap:16px;padding:18px 16px 4px}
 .pinfo h1{font-family:var(--serif);font-size:24px;margin:0;line-height:1.15}
-.pinfo p{margin:3px 0 0;color:#b6c2d9}
+.pinfo p{margin:3px 0 0;color:var(--sub)}
 
 /* ---------- torneios ---------- */
 .tlist{display:grid;gap:12px}
-.tcard{display:grid;gap:6px;width:100%;text-align:left;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;background:linear-gradient(135deg,#16233f,#101a2f)}
+.tcard{display:grid;gap:6px;width:100%;text-align:left;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;background:linear-gradient(135deg,var(--hero1),var(--hero2))}
 .tcard:active{transform:scale(.985)}
 .tcard h3{margin:0;font-size:18px}
 .tcard .meta{color:var(--muted);font-size:13px;display:flex;gap:12px;flex-wrap:wrap}
 .st{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border-radius:99px;padding:3px 10px;width:max-content}
-.st.FINALIZADO{background:rgba(232,185,90,.18);color:var(--gold2)}
+.st.FINALIZADO{background:rgba(var(--acc-rgb),.18);color:var(--gold2)}
 .st.MATA_MATA{background:rgba(216,83,63,.2);color:#ff9d8f}
 .st.CLASSIFICATORIA{background:rgba(61,134,201,.22);color:#9ccaf5}
-.st.CONFIGURANDO{background:rgba(140,154,179,.2);color:#b7c2d8}
-.champ{margin:14px 16px 0;padding:16px;border-radius:16px;border:1px solid rgba(232,185,90,.45);background:linear-gradient(135deg,rgba(232,185,90,.18),rgba(232,185,90,.05))}
+.st.CONFIGURANDO{background:rgba(140,154,179,.2);color:var(--sub)}
+.champ{margin:14px 16px 0;padding:16px;border-radius:16px;border:1px solid rgba(var(--acc-rgb),.45);background:linear-gradient(135deg,rgba(var(--acc-rgb),.18),rgba(var(--acc-rgb),.05))}
 .champ b{font-family:var(--serif);font-size:22px;color:var(--gold2)}
-.champ div{margin-top:4px;color:#d9e0ee}
+.champ div{margin-top:4px;color:var(--sub)}
 .bracket{display:flex;gap:14px;overflow-x:auto;padding:6px 16px 12px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .bracket::-webkit-scrollbar{display:none}
 .bcol{flex:0 0 78%;max-width:250px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
@@ -244,23 +268,23 @@ details.rod .rb{padding:0 14px 12px;display:grid;gap:10px}
 #sheetDeck{z-index:52}
 .sheet.on{display:block;animation:up .22s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
-.sheet .bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safe-t)) 12px 10px;background:rgba(10,17,32,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.sheet .bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safe-t)) 12px 10px;background:rgba(var(--bg-rgb),.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .sheet .bar h2{margin:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
 .sheet .inner{max-width:860px;margin:0 auto;padding-bottom:calc(40px + var(--safe-b))}
 .dhero{position:relative;aspect-ratio:16/9;max-height:340px;width:100%;overflow:hidden}
 .dhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.dhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,17,32,.05),rgba(10,17,32,.55) 60%,var(--bg) 100%)}
+.dhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--bg-rgb),.05),rgba(var(--bg-rgb),.55) 60%,var(--bg) 100%)}
 .dhead{position:relative;margin-top:-54px;z-index:1;padding:0 16px}
 .dhead h1{font-family:var(--serif);font-size:26px;line-height:1.15;margin:0 0 4px;letter-spacing:.02em}
-.dhead .sub{color:#b6c2d9}
+.dhead .sub{color:var(--sub)}
 .dhead .pips{display:flex;gap:5px;margin:10px 0}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 16px 0}
-.who{margin:12px 16px 0;padding:10px 14px;border-radius:14px;background:rgba(232,185,90,.1);border:1px solid rgba(232,185,90,.35);color:var(--gold2);font-size:14px}
+.who{margin:12px 16px 0;padding:10px 14px;border-radius:14px;background:rgba(var(--acc-rgb),.1);border:1px solid rgba(var(--acc-rgb),.35);color:var(--gold2);font-size:14px}
 .who button{background:none;border:0;padding:0;color:var(--gold);font-weight:700;text-decoration:underline}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 16px 0}
 .btn{height:48px;border-radius:13px;border:1px solid var(--line);background:var(--surface);font-weight:600}
 .btn:active{transform:scale(.98)}
-.btn.pri{background:var(--gold);border-color:var(--gold);color:#241a05}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:var(--on-acc)}
 .seg{display:grid;grid-template-columns:1fr 1fr;margin:18px 16px 4px;padding:4px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
 .seg button{height:42px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:600}
 .seg button.on{background:var(--surface2);color:var(--text)}
@@ -275,11 +299,11 @@ details.rod .rb{padding:0 14px 12px;display:grid;gap:10px}
 @media(min-width:640px){.gal{grid-template-columns:repeat(5,1fr)}}
 .gal button{position:relative;border:0;padding:0;background:var(--surface);border-radius:8px;aspect-ratio:488/680;overflow:hidden}
 .gal img{width:100%;height:100%;object-fit:cover;display:block}
-.gal i{position:absolute;right:4px;bottom:4px;background:rgba(7,12,24,.85);border-radius:8px;padding:1px 7px;font-size:12px;font-style:normal;font-weight:700}
+.gal i{position:absolute;right:4px;bottom:4px;background:rgba(var(--deep-rgb),.85);border-radius:8px;padding:1px 7px;font-size:12px;font-style:normal;font-weight:700}
 .loadbox{margin:30px 16px;color:var(--muted);text-align:center}
 
 /* ---------- visualizador de carta ---------- */
-.viewer{position:fixed;inset:0;z-index:80;background:#03070f;display:none;flex-direction:column;align-items:center;padding:calc(12px + var(--safe-t)) 14px calc(14px + var(--safe-b));overflow-y:auto}
+.viewer{position:fixed;inset:0;z-index:80;background:var(--deep);display:none;flex-direction:column;align-items:center;padding:calc(12px + var(--safe-t)) 14px calc(14px + var(--safe-b));overflow-y:auto}
 .viewer.on{display:flex}
 .viewer .vtop{width:100%;max-width:520px;display:flex;align-items:center;gap:10px}
 .viewer .vtop h3{flex:1;margin:0;font-family:var(--serif);font-size:16px;letter-spacing:.03em}
@@ -289,11 +313,11 @@ details.rod .rb{padding:0 14px 12px;display:grid;gap:10px}
 .viewer .nav span{color:var(--muted);font-variant-numeric:tabular-nums}
 .viewer details{width:100%;max-width:420px;margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
 .viewer summary{padding:13px 14px;font-weight:600;cursor:pointer}
-.viewer .oracle{padding:0 14px 14px;color:#d3dbea;white-space:pre-line}
+.viewer .oracle{padding:0 14px 14px;color:var(--sub);white-space:pre-line}
 .viewer .oracle em{display:block;color:var(--gold2);font-style:normal;font-weight:600;margin-bottom:6px}
 
 footer{max-width:1100px;margin:0 auto;padding:0 14px calc(100px + var(--safe-b));color:var(--muted);font-size:12px;text-align:center}
-.toast{position:fixed;left:50%;bottom:calc(86px + var(--safe-b));transform:translate(-50%,20px);z-index:90;background:#fff;color:#0a1120;padding:11px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:.2s}
+.toast{position:fixed;left:50%;bottom:calc(86px + var(--safe-b));transform:translate(-50%,20px);z-index:90;background:#fff;color:var(--bg);padding:11px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:.2s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -316,6 +340,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 14px calc(100px + var(--safe-b))
   <a href="#tab=jogadores" data-t="jogadores">Jogadores</a>
   <a href="#tab=decks" data-t="decks">Decks</a>
   <a href="#tab=torneios" data-t="torneios">Torneios</a>
+  <a href="#tab=sobre" data-t="sobre">Sobre a Liga</a>
   <hr>
   <a id="lnkAdm" href="#" target="_blank" rel="noopener">Administrador <small>↗</small></a>
   <div class="foot">Criado por Suíno Divino</div>
@@ -325,18 +350,6 @@ footer{max-width:1100px;margin:0 auto;padding:0 14px calc(100px + var(--safe-b))
   <!-- ===================== STATISTICS ===================== -->
   <section class="tab" id="tab-statistics">
     <div class="hero"><div class="kick">Liga</div><h1>Classificação e Estatísticas</h1><p>Ranking de competidores, decks e comandantes, com o histórico de todas as partidas.</p></div>
-    <details class="about"><summary>Sobre a Liga <span class="chev">▾</span></summary>
-      <div class="abody">
-        <p>Commander sempre foi mais do que cartas na mesa. É conversa atravessando a partida, jogadas improváveis, alianças que duram três turnos e promessas quebradas no quarto. É competição, claro, mas também é encontro.</p>
-        <p>Esta liga nasceu com uma proposta simples: colocar as pessoas no centro da experiência.</p>
-        <p>Por isso, nossas partidas são focadas em decks pré-construídos (precons). A ideia não é eliminar estratégia, habilidade ou criatividade. A ideia é criar um ponto de partida mais equilibrado, onde a diferença não esteja em quem investiu mais, encontrou a carta mais rara ou montou a combinação mais explosiva.</p>
-        <p>Quando todos começam próximos do mesmo nível, algo interessante acontece: o foco volta para a mesa.</p>
-        <p>Aqui, a política do Commander ganha espaço. As decisões importam. As histórias aparecem. Cada partida vira uma experiência diferente, porque são os jogadores que constroem o jogo, não apenas os decks. Nossa liga existe para reunir pessoas que gostam de Magic, mas também valorizam o "Gathering" que vive dentro dele.</p>
-        <p>Então escolha seu comandante, embaralhe seu precon, compre sete cartas e encontre seu lugar na mesa. A partida está começando.</p>
-        <p>Um abraço,<br><strong>Adrian Malta.</strong></p>
-        <p><em>Mana, vai!</em></p>
-      </div>
-    </details>
     <div class="fcard" id="sFilters"></div>
     <div id="sBody"><div class="skel s"></div></div>
   </section>
@@ -394,6 +407,21 @@ footer{max-width:1100px;margin:0 auto;padding:0 14px calc(100px + var(--safe-b))
     <div class="hero"><div class="kick">Competição</div><h1>Torneios</h1><p>Mesas de 4 (cada um por si): fase classificatória em sistema suíço e mata-mata.</p></div>
     <div id="tBody"><div class="skel s"></div></div>
   </section>
+  <!-- ===================== SOBRE A LIGA ===================== -->
+  <section class="tab" id="tab-sobre">
+    <div class="hero"><div class="kick">Liga</div><h1>Sobre a Liga</h1><p>Por que esta liga existe e como ela funciona.</p></div>
+    <article class="prose">
+      <p>Commander sempre foi mais do que cartas na mesa. É conversa atravessando a partida, jogadas improváveis, alianças que duram três turnos e promessas quebradas no quarto. É competição, claro, mas também é encontro.</p>
+      <p>Esta liga nasceu com uma proposta simples: colocar as pessoas no centro da experiência.</p>
+      <p>Por isso, nossas partidas são focadas em decks pré-construídos (precons). A ideia não é eliminar estratégia, habilidade ou criatividade. A ideia é criar um ponto de partida mais equilibrado, onde a diferença não esteja em quem investiu mais, encontrou a carta mais rara ou montou a combinação mais explosiva.</p>
+      <p>Quando todos começam próximos do mesmo nível, algo interessante acontece: o foco volta para a mesa.</p>
+      <p>Aqui, a política do Commander ganha espaço. As decisões importam. As histórias aparecem. Cada partida vira uma experiência diferente, porque são os jogadores que constroem o jogo, não apenas os decks. Nossa liga existe para reunir pessoas que gostam de Magic, mas também valorizam o "Gathering" que vive dentro dele.</p>
+      <p>Então escolha seu comandante, embaralhe seu precon, compre sete cartas e encontre seu lugar na mesa. A partida está começando.</p>
+      <p class="sign">Um abraço,<br><strong>Adrian Malta, O Suíno Divino.</strong></p>
+      <p class="bless"><em>Fiquem com a benção do Suíno!</em></p>
+    </article>
+  </section>
+
 </main>
 
 <footer>
@@ -471,8 +499,8 @@ const norm = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "
 const ptCollator = new Intl.Collator("pt-BR", {sensitivity: "base"});
 let toastT;
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); }
-const TABS = ["statistics","jogadores","decks","torneios"];
-const TAB_TITLES = {statistics:"Statistics", jogadores:"Jogadores", decks:"Decks", torneios:"Torneios"};
+const TABS = ["statistics","jogadores","decks","torneios","sobre"];
+const TAB_TITLES = {statistics:"Statistics", jogadores:"Jogadores", decks:"Decks", torneios:"Torneios", sobre:"Sobre a Liga"};
 
 /* ---------- mana ---------- */
 const COLORS = ["W","U","B","R","G"];
@@ -649,6 +677,70 @@ function calcRanking(partidas, f){
     .sort((a, b) => b.valor - a.valor || ptCollator.compare(a.nome, b.nome));
   return {rows, partidas: sel.length, jogadores: players.size, decks: decks.size};
 }
+
+/* ---------- gráficos (SVG, sem bibliotecas) ---------- */
+const PALETTE = ["#e8b95a","#4aa3df","#e2574c","#52b788","#b58bf0","#f08cb0","#8ad0d0","#c9a96e"];
+const VIRIDIS = ["#7c5cd6","#3e8fd0","#1fb5a0","#7bd36a","#f3e03b"];
+function viridis(t){
+  t = Math.max(0, Math.min(1, t)) * (VIRIDIS.length - 1); const i = Math.min(Math.floor(t), VIRIDIS.length - 2), f = t - i;
+  const a = VIRIDIS[i], b = VIRIDIS[i + 1], c = k => parseInt(a.slice(k, k + 2), 16) + (parseInt(b.slice(k, k + 2), 16) - parseInt(a.slice(k, k + 2), 16)) * f;
+  return "#" + [1, 3, 5].map(k => Math.round(c(k)).toString(16).padStart(2, "0")).join("");
+}
+const trunc = (s, n) => String(s).length > n ? String(s).slice(0, n - 1) + "…" : String(s);
+function chartBars(rows){
+  const data = rows.slice(0, 8); if (!data.length) return "";
+  const W = 360, H = 232, pl = 46, pr = 8, pt = 22, pb = 74, max = Math.max(...data.map(r => r.valor), 1), bw = (W - pl - pr) / data.length, ph = H - pt - pb;
+  let g = ""; for (let k = 0; k <= 4; k++){ const y = pt + ph * k / 4; g += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}"/>`; }
+  const bars = data.map((r, i) => {
+    const h = Math.max(2, r.valor / max * ph), w = bw * 0.68, x = pl + i * bw + (bw - w) / 2, y = pt + ph - h;
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${viridis(r.valor / max)}"><title>${esc(r.nome)}: ${r.valor}</title></rect>
+      <text class="cv" x="${(x + w / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle">${r.valor}</text>
+      <text transform="translate(${(x + w / 2 + 3).toFixed(1)},${pt + ph + 12}) rotate(-38)" text-anchor="end">${esc(trunc(r.nome, 14))}</text>`;
+  }).join("");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de barras do ranking">${g}${bars}</svg>`;
+}
+function calcSeries(partidas, f, keys){
+  const tipoKey = {"Competidor":"jogador","Deck":"deck","Comandante":"cmd"}[f.tipo];
+  const sel = filtrarPartidas(partidas, f).slice().sort((a, b) => a.id - b.id);
+  const cum = {}; keys.forEach(k => { cum[k] = 0; });
+  const series = {}; keys.forEach(k => { series[k] = [0]; });
+  sel.forEach(p => {
+    const add = {};
+    (p.detalhes || []).forEach(it => {
+      const {deck, cmd} = parseDeck(it.Deck); const row = {jogador: it.Jogador || "Jogador Removido", deck, cmd};
+      const k = row[tipoKey]; if (!(k in cum)) return;
+      add[k] = (add[k] || 0) + (f.metrica === "Pontuação" ? Number(it.Pontos || 0) : (it.Vencedor ? 1 : 0));
+    });
+    keys.forEach(k => { cum[k] += add[k] || 0; series[k].push(cum[k]); });
+  });
+  return {series, n: sel.length};
+}
+function chartLines(partidas, f, rows){
+  const keys = rows.slice(0, 5).map(r => r.nome); if (!keys.length) return "";
+  const {series, n} = calcSeries(partidas, f, keys); if (n < 2) return "";
+  const W = 360, H = 210, pl = 30, pr = 12, pt = 14, pb = 26, pw = W - pl - pr, ph = H - pt - pb;
+  const max = Math.max(...keys.map(k => series[k][series[k].length - 1]), 1);
+  let g = ""; for (let k = 0; k <= 4; k++){ const y = pt + ph * k / 4, v = Math.round(max * (4 - k) / 4); g += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}"/><text class="ax" x="${pl - 5}" y="${y + 3}" text-anchor="end">${v}</text>`; }
+  const xs = i => pl + pw * i / n, ys = v => pt + ph - ph * v / max;
+  const lines = keys.map((k, ci) => {
+    const pts = series[k].map((v, i) => `${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join(" "), last = series[k][series[k].length - 1];
+    return `<polyline fill="none" stroke="${PALETTE[ci]}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${pts}"><title>${esc(k)}: ${last}</title></polyline><circle cx="${xs(n).toFixed(1)}" cy="${ys(last).toFixed(1)}" r="3.4" fill="${PALETTE[ci]}"/>`;
+  }).join("");
+  const axis = `<text class="ax" x="${pl}" y="${H - 8}">início</text><text class="ax" x="${W - pr}" y="${H - 8}" text-anchor="end">${n} partidas</text>`;
+  const leg = `<div class="leg">` + keys.map((k, ci) => `<span><i style="background:${PALETTE[ci]}"></i>${esc(trunc(k, 22))} <b>${series[k][series[k].length - 1]}</b></span>`).join("") + `</div>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução acumulada">${g}${lines}${axis}</svg>${leg}`;
+}
+function canonModo(m){ for (const [k, al] of Object.entries(MODOS)){ if (al && al.includes(m)) return k; } return m; }
+function chartDonut(partidas, f){
+  const sel = filtrarPartidas(partidas, {...f, modo: "TODOS"}); if (!sel.length) return "";
+  const cnt = {}; sel.forEach(p => { const k = canonModo(p.modo); cnt[k] = (cnt[k] || 0) + 1; });
+  const items = Object.entries(cnt).sort((a, b) => b[1] - a[1]); const total = sel.length, C = 2 * Math.PI * 40;
+  let off = 0;
+  const arcs = items.map(([k, v], i) => { const len = v / total * C; const el = `<circle cx="50" cy="50" r="40" fill="none" stroke="${PALETTE[i % PALETTE.length]}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 50 50)"><title>${esc(MODO_LABEL[k] || k)}: ${v}</title></circle>`; off += len; return el; }).join("");
+  const leg = `<div class="leg">` + items.map(([k, v], i) => `<span><i style="background:${PALETTE[i % PALETTE.length]}"></i>${esc(MODO_LABEL[k] || k)} <b>${v}</b> <span style="color:var(--muted)">${Math.round(v / total * 100)}%</span></span>`).join("") + `</div>`;
+  return `<div class="donutwrap"><svg viewBox="0 0 100 100" class="chart" role="img" aria-label="Partidas por modo">${arcs}<text x="50" y="49" text-anchor="middle" style="fill:#e9eef7;font-size:17px;font-weight:700">${total}</text><text x="50" y="62" text-anchor="middle" style="font-size:8px">partidas</text></svg>${leg}</div>`;
+}
+
 function chipsHTML(group, options, current){
   return `<div class="chips scroll" data-g="${group}">` + options.map(([v, l]) => `<button class="chip ${v === current ? "on" : ""}" data-v="${esc(v)}">${esc(l)}</button>`).join("") + `</div>`;
 }
@@ -668,6 +760,7 @@ function rankAvatar(nome, tipo){
 }
 function renderStats(){
   const body = $("#sBody");
+  PALETTE[0] = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || PALETTE[0];
   if (!state.loaded.partidas){
     if (state.errors.partidas){ body.innerHTML = `<div class="msg"><b>Não consegui carregar as partidas</b>${esc(state.errors.partidas)}<br><button onclick="boot()">Tentar de novo</button></div>`; }
     return;
@@ -676,6 +769,14 @@ function renderStats(){
   if (!state.partidas.length){ body.innerHTML = `<div class="msg"><b>Nenhuma partida registrada ainda</b>Assim que o primeiro resultado for lançado, ele aparece aqui.</div>`; return; }
   const s = state.s; const R = calcRanking(state.partidas, s);
   let html = `<div class="kpis3"><div class="kpi"><span>Partidas</span><b>${R.partidas}</b></div><div class="kpi"><span>Competidores</span><b>${R.jogadores}</b></div><div class="kpi"><span>Decks usados</span><b>${R.decks}</b></div></div>`;
+  if (R.rows.length){
+    html += `<div class="sect">Gráficos</div>`;
+    html += `<div class="cbox"><h4>Top ${Math.min(8, R.rows.length)} · ${esc(s.tipo)} · ${esc(s.metrica)}</h4>${chartBars(R.rows)}</div>`;
+    const ln = chartLines(state.partidas, s, R.rows);
+    if (ln) html += `<div class="cbox"><h4>Evolução acumulada (top 5) · ${esc(s.metrica)}</h4>${ln}</div>`;
+    const dn = chartDonut(state.partidas, s);
+    if (dn) html += `<div class="cbox"><h4>Partidas por modo${s.local !== "TODOS" ? " · " + esc(s.local) : ""}</h4>${dn}</div>`;
+  }
   html += `<div class="sect">Ranking · ${esc(s.tipo)} · ${esc(s.metrica)}</div>`;
   if (!R.rows.length){ html += `<div class="msg"><b>Nenhuma partida encontrada</b>Tente outros filtros.</div>`; }
   else {
@@ -1190,7 +1291,7 @@ async function boot(){
   await Promise.all(jobs);
   renderAll();
 }
-window.addEventListener("DOMContentLoaded", () => { route(); });
+window.addEventListener("DOMContentLoaded", () => { try { document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); } catch(e){} route(); });
 boot();
 </script>
 </body>
