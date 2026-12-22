@@ -623,15 +623,19 @@ function corConhecida(cmdInfo, cmds){
   // só há evidência de cor quando cada comandante tem custo de mana registrado
   const info = cmdInfo || [];
   if (!info.length) return false;
-  const tem = c => c && String(c.mana_cost || "").trim() !== "";
+  const tem = c => c && (String(c.mana_cost || "").trim() !== "" || (Array.isArray(c.color_identity) && c.color_identity.length > 0));
   if (cmds && cmds.length) return cmds.every(n => tem(info.find(i => i.nome === n)));
   return info.every(tem);
 }
 function colorsOf(cmdInfo){
   const set = new Set();
-  (cmdInfo || []).forEach(c => String(c.mana_cost || "").replace(/\{([^}]+)\}/g, (_, s) => {
-    s.toUpperCase().split("/").forEach(x => { if (COLORS.includes(x)) set.add(x); });
-  }));
+  (cmdInfo || []).forEach(c => {
+    String(c.mana_cost || "").replace(/\{([^}]+)\}/g, (_, s) => {
+      s.toUpperCase().split("/").forEach(x => { if (COLORS.includes(x)) set.add(x); });
+    });
+    // identidade de cor registrada (habilidades com custo de cor): soma ao que vem do custo
+    if (Array.isArray(c.color_identity)) c.color_identity.forEach(x => { x = String(x).toUpperCase(); if (COLORS.includes(x)) set.add(x); });
+  });
   return COLORS.filter(c => set.has(c));
 }
 
