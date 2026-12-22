@@ -331,6 +331,8 @@ details.rod .rb{padding:0 14px 12px;display:grid;gap:10px}
 .dhead .pips{display:flex;gap:5px;margin:10px 0}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 16px 0}
 .who{margin:12px 16px 0;padding:10px 14px;border-radius:14px;background:rgba(var(--acc-rgb),.1);border:1px solid rgba(var(--acc-rgb),.35);color:var(--gold2);font-size:14px}
+.selotemp{margin:2px 0;padding:8px 12px;border-radius:12px;background:rgba(var(--acc-rgb),.1);border:1px solid rgba(var(--acc-rgb),.35);font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.selotemp b{color:var(--gold2)}
 .recorte{margin:12px 16px 0;padding:10px 14px;border-radius:14px;background:rgba(var(--acc-rgb),.1);border:1px solid rgba(var(--acc-rgb),.35);font-size:14px}
 .recorte p{margin:0 0 8px;color:var(--gold2)}
 .who button{background:none;border:0;padding:0;color:var(--gold);font-weight:700;text-decoration:underline}
@@ -680,7 +682,7 @@ const state = {
   q: "", sort: "pts_desc", colors: new Set(), set: "", avail: "",
   shown: 0, filtered: [],
   detail: {}, cardList: [], curDeck: null, curPlayer: null, curTorneio: null, vi: 0,
-  s: {local: "TODOS", modo: "TODOS", tipo: "Competidor", metrica: "Pontuação", all: false, histN: 12},
+  s: {local: "TODOS", modo: "TODOS", tipo: "Competidor", metrica: "Pontuação", all: false, histN: 12, temps: null},
   pq: ""
 };
 const PAGE = 18;
@@ -783,8 +785,25 @@ const MODO_NOME = {"SOLO":"Solo","2X2":"2x2","DRAGÃO DE DUAS CABEÇAS":"Dragão
 // Só vale se o rótulo gravado for exatamente o antigo; depois da migração não tem mais efeito e pode ser removido.
 const MODO_LEGADO = {9: ["ARCH ENEMY", "PENTAGRAMA"], 11: ["ARCH ENEMY", "PENTAGRAMA"], 12: ["ARCH ENEMY", "PENTAGRAMA"], 13: ["DRAGÃO DE DUAS CABEÇAS", "2X2"]};
 const modoDe = p => { const l = MODO_LEGADO[p.id]; return l && p.modo === l[0] ? l[1] : p.modo; };
+/* ---------- TEMPORADAS: 1º jan–31 dez; até 31/12/2026 a temporada é "26TEST"; depois, o ano (2027, 2028…) ---------- */
+const TEMP_LEGADA = "26TEST";
+function tempVigente(){ const y = new Date().getFullYear(); return y <= 2026 ? TEMP_LEGADA : String(y); }
+const tempDe = p => p.temporada || TEMP_LEGADA;   // partida sem o campo (antes do SQL rodar) = 26TEST
+const tempOrd = t => t === TEMP_LEGADA ? 2026 : (Number(t) || 9999);
+function tempLista(){ const s = new Set(state.partidas.map(tempDe)); s.add(tempVigente()); return [...s].sort((a, b) => tempOrd(a) - tempOrd(b) || a.localeCompare(b)); }
+function tempsAtivas(f){ if (f.temps === "ALL") return null; return f.temps && f.temps.size ? f.temps : new Set([tempVigente()]); }  // null = todas
+function tempTexto(f){ const t = tempsAtivas(f); if (!t) return ""; const l = [...t].sort((a, b) => tempOrd(a) - tempOrd(b)); return (l.length === 1 ? "Temporada: " : "Temporadas: ") + l.join(" + "); }
+function tempAlterna(v){
+  const s = state.s;
+  if (v === "ALL"){ s.temps = s.temps === "ALL" ? null : "ALL"; return; }
+  const cur = tempsAtivas(s); const n = new Set(cur || []);
+  if (n.has(v)) n.delete(v); else n.add(v);
+  if (!n.size) return;                                            // não deixa ficar sem nenhuma
+  s.temps = n.size === 1 && n.has(tempVigente()) ? null : n;
+}
 function filtrarPartidas(partidas, f){
   return partidas.filter(p => {
+    const ts = tempsAtivas(f); if (ts && !ts.has(tempDe(p))) return false;
     if (f.local !== "TODOS" && p.local !== f.local) return false;
     if (f.modo !== "TODOS" && !(MODOS[f.modo] || [f.modo]).includes(modoDe(p))) return false;
     return true;
@@ -881,8 +900,12 @@ function chipsHTML(group, options, current, wrap){
   return `<div class="chips${wrap ? "" : " scroll"}" data-g="${group}">` + options.map(([v, l]) => `<button class="chip ${v === current ? "on" : ""}" data-v="${esc(v)}">${esc(l)}</button>`).join("") + `</div>`;
 }
 function renderStatsFilters(){
-  const s = state.s;
+  const s = state.s; const ts = tempsAtivas(s);
+  const tOn = v => v === "ALL" ? ts === null : !!ts && ts.has(v);
+  const tChips = [["ALL", "Todas"], ...tempLista().map(t => [t, t])].map(([v, l]) => `<button class="chip ${tOn(v) ? "on" : ""}" data-v="${esc(v)}" aria-pressed="${tOn(v)}">${esc(l)}</button>`).join("");
   $("#sFilters").innerHTML =
+    `<div class="fgroup"><span>Temporadas (pode marcar mais de uma)</span><div class="chips" data-g="temp">${tChips}</div></div>` +
+    `<div class="selotemp" role="status"><span><b>${ts === null ? "Lifetime — todas as temporadas" : esc(tempTexto(s))}</b></span>${s.temps ? `<button class="linkbtn" data-limpar-temp>Limpar</button>` : ""}</div>` +
     `<div class="fgroup"><span>Local</span>${chipsHTML("local", [["TODOS","Todos"],["PRESENCIAL","Presencial"],["SPELLTABLE","SpellTable"]], s.local)}</div>` +
     `<div class="fgroup"><span>Modo</span>${chipsHTML("modo", Object.keys(MODOS).map(k => [k, MODO_LABEL[k]]), s.modo, true)}<button class="linkbtn" data-glos>Entenda os modos de jogo</button></div>` +
     `<div class="fgroup"><span>Ranking por</span>${chipsHTML("tipo", [["Competidor","Competidor"],["Deck","Deck"],["Comandante","Comandante"]], s.tipo)}</div>` +
@@ -957,14 +980,17 @@ function renderStats(){
 }
 $("#sFilters").addEventListener("click", e => {
   if (e.target.closest("[data-glos]")){ nav({tab: "sobre", jogador: null, torneio: null, deck: null, card: null}); requestAnimationFrame(() => $("#glossario").scrollIntoView({block: "start"})); return; }
+  if (e.target.closest("[data-limpar-temp]")){ state.s.temps = null; state.s.all = false; state.s.histN = 12; renderStats(); return; }
   const b = e.target.closest(".chip"); if (!b) return;
-  const g = b.parentElement.dataset.g; state.s[g] = b.dataset.v; state.s.all = false; state.s.histN = 12; renderStats();
+  const g = b.parentElement.dataset.g;
+  if (g === "temp"){ tempAlterna(b.dataset.v); state.s.all = false; state.s.histN = 12; renderStats(); return; }
+  state.s[g] = b.dataset.v; state.s.all = false; state.s.histN = 12; renderStats();
 });
 $("#sBody").addEventListener("click", e => {
   if (e.target.closest("#rkMore")){ state.s.all = !state.s.all; renderStats(); return; }
   if (e.target.closest("#histMore")){ state.s.histN += 12; renderStats(); return; }
   const r = e.target.closest("[data-jog]");
-  if (r){ const s = state.s; state.perfilCtx = {jog: r.dataset.jog, f: {local: s.local, modo: s.modo, tipo: s.tipo, metrica: s.metrica}}; state.perfilView = "total"; nav({jogador: r.dataset.jog}); }
+  if (r){ const s = state.s; state.perfilCtx = {jog: r.dataset.jog, f: {local: s.local, modo: s.modo, tipo: s.tipo, metrica: s.metrica, temps: s.temps instanceof Set ? new Set(s.temps) : s.temps}}; state.perfilView = tempsAtivas(s) ? "recorte" : "total"; nav({jogador: r.dataset.jog}); }
 });
 
 /* ---------- JOGADORES ---------- */
@@ -1025,7 +1051,7 @@ function openPlayerSheet(key){
   return true;
 }
 function filtroTexto(f){
-  const t = [];
+  const t = []; const tt = tempTexto(f); if (tt) t.push(tt);
   if (f.local !== "TODOS") t.push("Local: " + ({PRESENCIAL: "Presencial", SPELLTABLE: "SpellTable"}[f.local] || f.local));
   if (f.modo !== "TODOS") t.push("Modo: " + (MODO_LABEL[f.modo] || f.modo));
   if (f.tipo !== "Competidor") t.push("Ranking por: " + f.tipo);
