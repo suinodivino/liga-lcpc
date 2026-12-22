@@ -289,6 +289,8 @@ details.rod .rb{padding:0 14px 12px;display:grid;gap:10px}
 .dhead .pips{display:flex;gap:5px;margin:10px 0}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 16px 0}
 .who{margin:12px 16px 0;padding:10px 14px;border-radius:14px;background:rgba(var(--acc-rgb),.1);border:1px solid rgba(var(--acc-rgb),.35);color:var(--gold2);font-size:14px}
+.recorte{margin:12px 16px 0;padding:10px 14px;border-radius:14px;background:rgba(var(--acc-rgb),.1);border:1px solid rgba(var(--acc-rgb),.35);font-size:14px}
+.recorte p{margin:0 0 8px;color:var(--gold2)}
 .who button{background:none;border:0;padding:0;color:var(--gold);font-weight:700;text-decoration:underline}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 16px 0}
 .btn{height:48px;border-radius:13px;border:1px solid var(--line);background:var(--surface);font-weight:600}
@@ -585,7 +587,7 @@ function avatar(name, url, cls){
 /* ---------- dados ---------- */
 const state = {
   decks: [], deckByName: {}, cmdArt: {}, avg: null, rankByName: {}, sets: [],
-  jog: [], jogByKey: {}, decksJog: [], chosen: {}, partidas: [], torneios: [], tpart: [], tconf: {},
+  jog: [], jogByKey: {}, jogCanon: Object.create(null), perfilCtx: null, perfilView: "total", decksJog: [], chosen: {}, partidas: [], torneios: [], tpart: [], tconf: {},
   loaded: {}, errors: {},
   q: "", sort: "pts_desc", colors: new Set(), set: "", avail: "",
   shown: 0, filtered: [],
@@ -653,6 +655,15 @@ function prepJogadores(rows){
   state.jog = (rows || []).slice().sort((a, b) => ptCollator.compare(displayName(a), displayName(b)));
   state.jogByKey = {};
   state.jog.forEach(j => { state.jogByKey[j.nome] = j; if (j.apelido && !state.jogByKey[j.apelido]) state.jogByKey[j.apelido] = j; });
+  // jogador canônico: nome oficial e apelido apontam para a mesma pessoa; texto que serve a 2+ cadastrados fica sem dono (não funde por chute)
+  const cand = Object.create(null); state.jogCanon = Object.create(null);
+  state.jog.forEach(j => [j.nome, j.apelido].filter(Boolean).forEach(n => { (cand[n] = cand[n] || new Set()).add(j); }));
+  Object.keys(cand).forEach(n => { state.jogCanon[n] = cand[n].size === 1 ? [...cand[n]][0] : null; });
+}
+function jogRotulo(j){ const d = displayName(j); return state.jog.some(o => o !== j && displayName(o) === d) ? `${d} (${j.nome})` : d; }
+function jogDe(raw){
+  const j = state.jogCanon[raw];
+  return j ? {key: "j:" + j.nome, nome: jogRotulo(j), jog: j} : {key: "r:" + raw, nome: raw, jog: null};
 }
 function prepEscolhidos(rows){
   state.decksJog = rows || [];
@@ -692,16 +703,17 @@ function parseDeck(raw){
 function calcRanking(partidas, f){
   const sel = filtrarPartidas(partidas, f);
   const tipoKey = {"Competidor":"jogador","Deck":"deck","Comandante":"cmd"}[f.tipo];
-  const acc = {}; const players = new Set(), decks = new Set();
+  const acc = {}, lab = {}, jg = {}; const players = new Set(), decks = new Set();
   sel.forEach(p => (p.detalhes || []).forEach(it => {
     const {deck, cmd} = parseDeck(it.Deck);
     const row = {jogador: it.Jogador || "Jogador Removido", deck, cmd};
-    players.add(row.jogador); decks.add(deck);
-    const k = row[tipoKey];
+    const rj = jogDe(row.jogador); players.add(rj.key); decks.add(deck);
+    const k = tipoKey === "jogador" ? rj.key : row[tipoKey];
+    if (tipoKey === "jogador"){ lab[k] = rj.nome; jg[k] = rj.jog; }
     const pts = Number(it.Pontos || 0), win = it.Vencedor ? 1 : 0;
     acc[k] = (acc[k] || 0) + (f.metrica === "Pontuação" ? pts : win);
   }));
-  const rows = Object.entries(acc).map(([nome, valor]) => ({nome, valor}))
+  const rows = Object.entries(acc).map(([key, valor]) => ({nome: lab[key] ?? key, valor, key, jog: jg[key] || null}))
     .sort((a, b) => b.valor - a.valor || ptCollator.compare(a.nome, b.nome));
   return {rows, partidas: sel.length, jogadores: players.size, decks: decks.size};
 }
@@ -736,7 +748,7 @@ function calcSeries(partidas, f, keys){
     const add = {};
     (p.detalhes || []).forEach(it => {
       const {deck, cmd} = parseDeck(it.Deck); const row = {jogador: it.Jogador || "Jogador Removido", deck, cmd};
-      const k = row[tipoKey]; if (!(k in cum)) return;
+      const k = tipoKey === "jogador" ? jogDe(row.jogador).key : row[tipoKey]; if (!(k in cum)) return;
       add[k] = (add[k] || 0) + (f.metrica === "Pontuação" ? Number(it.Pontos || 0) : (it.Vencedor ? 1 : 0));
     });
     keys.forEach(k => { cum[k] += add[k] || 0; series[k].push(cum[k]); });
@@ -744,7 +756,8 @@ function calcSeries(partidas, f, keys){
   return {series, n: sel.length};
 }
 function chartLines(partidas, f, rows){
-  const keys = rows.slice(0, 5).map(r => r.nome); if (!keys.length) return "";
+  const keys = rows.slice(0, 5).map(r => r.key); if (!keys.length) return "";
+  const lab = {}; rows.forEach(r => { lab[r.key] = r.nome; });
   const {series, n} = calcSeries(partidas, f, keys); if (n < 2) return "";
   const W = 360, H = 210, pl = 30, pr = 12, pt = 14, pb = 26, pw = W - pl - pr, ph = H - pt - pb;
   const max = Math.max(...keys.map(k => series[k][series[k].length - 1]), 1);
@@ -752,10 +765,10 @@ function chartLines(partidas, f, rows){
   const xs = i => pl + pw * i / n, ys = v => pt + ph - ph * v / max;
   const lines = keys.map((k, ci) => {
     const pts = series[k].map((v, i) => `${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join(" "), last = series[k][series[k].length - 1];
-    return `<polyline fill="none" stroke="${PALETTE[ci]}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${pts}"><title>${esc(k)}: ${last}</title></polyline><circle cx="${xs(n).toFixed(1)}" cy="${ys(last).toFixed(1)}" r="3.4" fill="${PALETTE[ci]}"/>`;
+    return `<polyline fill="none" stroke="${PALETTE[ci]}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${pts}"><title>${esc(lab[k])}: ${last}</title></polyline><circle cx="${xs(n).toFixed(1)}" cy="${ys(last).toFixed(1)}" r="3.4" fill="${PALETTE[ci]}"/>`;
   }).join("");
   const axis = `<text class="ax" x="${pl}" y="${H - 8}">início</text><text class="ax" x="${W - pr}" y="${H - 8}" text-anchor="end">${n} partidas</text>`;
-  const leg = `<div class="leg">` + keys.map((k, ci) => `<span><i style="background:${PALETTE[ci]}"></i>${esc(trunc(k, 22))} <b>${series[k][series[k].length - 1]}</b></span>`).join("") + `</div>`;
+  const leg = `<div class="leg">` + keys.map((k, ci) => `<span><i style="background:${PALETTE[ci]}"></i>${esc(trunc(lab[k], 22))} <b>${series[k][series[k].length - 1]}</b></span>`).join("") + `</div>`;
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução acumulada">${g}${lines}${axis}</svg>${leg}`;
 }
 function canonModo(m){ for (const [k, al] of Object.entries(MODOS)){ if (al && al.includes(m)) return k; } return m; }
@@ -780,8 +793,8 @@ function renderStatsFilters(){
     `<div class="fgroup"><span>Ranking por</span>${chipsHTML("tipo", [["Competidor","Competidor"],["Deck","Deck"],["Comandante","Comandante"]], s.tipo)}</div>` +
     `<div class="fgroup"><span>Métrica</span>${chipsHTML("metrica", [["Pontuação","Pontuação"],["Vitórias","Vitórias"]], s.metrica)}</div>`;
 }
-function rankAvatar(nome, tipo){
-  if (tipo === "Competidor"){ const j = state.jogByKey[nome]; return avatar(nome, j && j.foto_url, ""); }
+function rankAvatar(nome, tipo, jog){
+  if (tipo === "Competidor"){ return avatar(nome, jog && jog.foto_url, ""); }
   if (tipo === "Deck"){ const d = state.deckByName[nome]; return d && d.art ? `<img class="av sq" src="${esc(d.art)}" alt="" loading="lazy" decoding="async" data-name="${esc(nome)}" onerror="imgErr(this)">` : avatar(nome, "", "sq"); }
   const art = state.cmdArt[nome.split(" + ")[0].trim()];
   return art ? `<img class="av sq" src="${esc(art)}" alt="" loading="lazy" decoding="async" data-name="${esc(nome)}" onerror="imgErr(this)">` : avatar(nome, "", "sq");
@@ -814,11 +827,11 @@ function renderStats(){
     const medal = ["🥇","🥈","🥉"];
     html += `<div class="rk">` + R.rows.slice(0, lim).map((r, i) => {
       const top = i < 3;
-      const clickable = s.tipo === "Competidor" && state.jogByKey[r.nome];
+      const clickable = s.tipo === "Competidor" && r.jog;
       const tag = clickable ? "button" : "div";
-      return `<${tag} class="rkrow ${top ? "top" : ""} ${clickable ? "clk" : ""}" ${clickable ? `data-jog="${esc(state.jogByKey[r.nome].nome)}"` : ""}>
+      return `<${tag} class="rkrow ${top ? "top" : ""} ${clickable ? "clk" : ""}" ${clickable ? `data-jog="${esc(r.jog.nome)}"` : ""}>
         <i class="fill" style="width:${Math.max(4, r.valor / max * 100)}%"></i>
-        <span class="pos">${top ? medal[i] : i + 1}</span>${rankAvatar(r.nome, s.tipo)}
+        <span class="pos">${top ? medal[i] : i + 1}</span>${rankAvatar(r.nome, s.tipo, r.jog)}
         <span class="nm">${esc(r.nome)}</span><span class="val">${r.valor}</span></${tag}>`;
     }).join("") + `</div>`;
     if (R.rows.length > 10) html += `<button class="morebtn" id="rkMore">${s.all ? "Mostrar só o top 10" : `Ver todos (${R.rows.length})`}</button>`;
@@ -849,14 +862,14 @@ $("#sFilters").addEventListener("click", e => {
 $("#sBody").addEventListener("click", e => {
   if (e.target.closest("#rkMore")){ state.s.all = !state.s.all; renderStats(); return; }
   if (e.target.closest("#histMore")){ state.s.histN += 12; renderStats(); return; }
-  const r = e.target.closest("[data-jog]"); if (r) nav({jogador: r.dataset.jog});
+  const r = e.target.closest("[data-jog]");
+  if (r){ const s = state.s; state.perfilCtx = {jog: r.dataset.jog, f: {local: s.local, modo: s.modo, tipo: s.tipo, metrica: s.metrica}}; state.perfilView = "total"; nav({jogador: r.dataset.jog}); }
 });
 
 /* ---------- JOGADORES ---------- */
-function statsDoJogador(j){
-  const nomes = new Set([j.nome, j.apelido].filter(Boolean));
+function statsDoJogador(j, f){
   let partidas = 0, vit = 0, pts = 0;
-  state.partidas.forEach(p => (p.detalhes || []).forEach(it => { if (nomes.has(it.Jogador)){ partidas++; if (it.Vencedor) vit++; pts += Number(it.Pontos || 0); } }));
+  (f ? filtrarPartidas(state.partidas, f) : state.partidas).forEach(p => (p.detalhes || []).forEach(it => { if (state.jogCanon[it.Jogador] === j){ partidas++; if (it.Vencedor) vit++; pts += Number(it.Pontos || 0); } }));
   return {partidas, vit, pts};
 }
 function renderPlayers(){
@@ -872,9 +885,9 @@ function renderPlayers(){
   body.innerHTML = `<div class="count">${list.length} jogador${list.length === 1 ? "" : "es"}</div><div class="pgrid">` + list.map(j => {
     const n = nDecks[j.nome] || 0;
     return `<button class="pcard" data-jog="${esc(j.nome)}">${avatar(displayName(j), j.foto_url, "")}<b>${esc(displayName(j))}</b><small>${n} deck${n === 1 ? "" : "s"}</small></button>`;
-  }).join("") + `</div>`;
+  }).join("") + `</div>` + (list.some(j => String(j.nome + (j.apelido || "")).includes("*")) ? `<p class="starnote">* Convidado não cadastrado na liga.</p>` : "");
 }
-$("#pBody").addEventListener("click", e => { const c = e.target.closest("[data-jog]"); if (c) nav({jogador: c.dataset.jog}); });
+$("#pBody").addEventListener("click", e => { const c = e.target.closest("[data-jog]"); if (c){ state.perfilCtx = null; nav({jogador: c.dataset.jog}); } });
 let pqT; $("#pq").addEventListener("input", e => { $("#pSearchBox").classList.toggle("has", !!e.target.value); clearTimeout(pqT); pqT = setTimeout(() => { state.pq = e.target.value; renderPlayers(); }, 120); });
 $("#pqClr").onclick = () => { $("#pq").value = ""; $("#pSearchBox").classList.remove("has"); state.pq = ""; renderPlayers(); };
 
@@ -882,7 +895,6 @@ function openPlayerSheet(key){
   const j = state.jogByKey[key]; if (!j) return false;
   state.curPlayer = j.nome;
   $("#sheetPlayerTitle").textContent = displayName(j);
-  const st = statsDoJogador(j);
   const decks = state.decksJog.filter(d => d.jogador_nome === j.nome);
   const rows = decks.map(d => {
     const cat = state.deckByName[d.nome_deck];
@@ -898,11 +910,37 @@ function openPlayerSheet(key){
   $("#playerBody").innerHTML = `
     <div class="pinfo">${avatar(displayName(j), j.foto_url, "big")}<div><h1>${esc(displayName(j))}</h1>
       <p>Nome oficial: ${esc(j.nome)}</p><p>Apelido de mesa: ${esc(j.apelido || "Não possui")}</p></div></div>
-    <div class="kpis"><div class="kpi"><span>Partidas</span><b>${st.partidas}</b></div><div class="kpi"><span>Vitórias</span><b>${st.vit}</b></div><div class="kpi"><span>Pontos</span><b>${st.pts}</b></div></div>
+    ${displayName(j).includes("*") || j.nome.includes("*") ? `<p class="starnote" style="margin:6px 16px 0">* Convidado não cadastrado na liga.</p>` : ""}
+    <div id="pNum"></div>
     <div class="tsec">Decks do arsenal</div>
     <div style="margin:0 16px">${rows || `<div class="msg">Este jogador ainda não tem decks cadastrados.</div>`}</div>`;
   $("#playerBody").onclick = e => { const d = e.target.closest("[data-deck]"); if (d) nav({deck: d.dataset.deck}); };
+  pintaNumeros(j);
+  $("#pNum").onclick = e => {
+    const b = e.target.closest("[data-v]"); if (!b) return;
+    state.perfilView = b.dataset.v; pintaNumeros(j);
+    const nb = $("#pNum").querySelector(`[data-v="${b.dataset.v}"]`); if (nb) nb.focus();
+  };
   return true;
+}
+function filtroTexto(f){
+  const t = [];
+  if (f.local !== "TODOS") t.push("Local: " + ({PRESENCIAL: "Presencial", SPELLTABLE: "SpellTable"}[f.local] || f.local));
+  if (f.modo !== "TODOS") t.push("Modo: " + (MODO_LABEL[f.modo] || f.modo));
+  if (f.tipo !== "Competidor") t.push("Ranking por: " + f.tipo);
+  if (f.metrica !== "Pontuação") t.push("Métrica: " + f.metrica);
+  return t;
+}
+function pintaNumeros(j){
+  const ctx = state.perfilCtx && state.perfilCtx.jog === j.nome ? state.perfilCtx : null;
+  const txt = ctx ? filtroTexto(ctx.f) : [];
+  const rec = txt.length ? ctx : null;
+  const view = rec && state.perfilView === "recorte" ? "recorte" : "total";
+  const st = statsDoJogador(j, view === "recorte" ? rec.f : null);
+  const chip = (v, l) => `<button class="chip ${view === v ? "on" : ""}" data-v="${v}" aria-pressed="${view === v}">${l}</button>`;
+  const strip = rec ? `<div class="recorte" role="group" aria-label="Escolher a visão dos números"><p>Você abriu este perfil a partir de um ranking filtrado: ${esc(txt.join(" · "))}.</p><div class="chips">${chip("total", "Total geral")}${chip("recorte", "Recorte do filtro")}</div></div>` : "";
+  $("#pNum").innerHTML = strip + `<div class="tsec">${view === "recorte" ? "Recorte do filtro · " + esc(txt.join(" · ")) : "Total geral"}</div>
+    <div class="kpis"><div class="kpi"><span>Partidas</span><b>${st.partidas}</b></div><div class="kpi"><span>Vitórias</span><b>${st.vit}</b></div><div class="kpi"><span>Pontos</span><b>${st.pts}</b></div></div>`;
 }
 
 /* ---------- DECKS: filtros / ordem ---------- */
@@ -1217,7 +1255,7 @@ async function openDeckSheet(d){
     <p class="notainfo">Nota da Liga: avaliação interna da lista do deck (base de mana, ramp, draw, interações e sinergia). Em revisão.</p>
     <div class="who">${who ? "Escolhido por: " + who.map(w => `<button data-jog="${esc(w.key)}">${esc(w.nome)}</button>`).join(", ") : "Deck livre: ainda ninguém escolheu."}</div>
     <div class="loadbox" id="dLoad">Carregando lista de cartas…</div>`;
-  $("#deckBody").querySelectorAll(".who [data-jog]").forEach(b => b.onclick = () => nav({jogador: b.dataset.jog, deck: null, card: null}));
+  $("#deckBody").querySelectorAll(".who [data-jog]").forEach(b => b.onclick = () => { state.perfilCtx = null; nav({jogador: b.dataset.jog, deck: null, card: null}); });
   const body = $("#deckBody");
   try {
     let det = state.detail[d.nome];
