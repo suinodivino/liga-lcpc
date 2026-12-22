@@ -563,6 +563,9 @@ function smallUrl(u){
 function imgTag(src, fallback, cls, alt, name){
   return `<img ${cls ? `class="${cls}"` : ""} src="${esc(src)}" alt="${esc(alt || "")}" loading="lazy" decoding="async" data-fb="${esc(fallback || "")}" data-name="${esc(name || alt || "")}" onerror="imgErr(this)">`;
 }
+function phTag(cls, name){
+  return `<span class="${cls ? cls + " " : ""}imgph" role="img" aria-label="${esc(name || "imagem indisponível")}">${esc(initials(name || ""))}</span>`;
+}
 function imgErr(el){
   const fb = el.dataset.fb;
   if (fb && el.src !== fb){ el.src = fb; el.dataset.fb = ""; return; }
@@ -888,7 +891,7 @@ function openPlayerSheet(key){
       .filter(([, v]) => { const k = norm(v || ""); if (!k || vistos.has(k)) return false; vistos.add(k); return true; })
       .map(([l, v]) => l + ": " + v).join(" · ");
     const pts = cat ? cat.pts : null;
-    return `<button class="drow" data-deck="${esc(d.nome_deck)}">${cat && cat.art ? imgTag(cat.art, cat.img, "", "", d.nome_deck) : `<span class="ph"></span>`}
+    return `<button class="drow" data-deck="${esc(d.nome_deck)}">${cat && cat.art ? imgTag(cat.art, cat.img, "", "", d.nome_deck) : phTag("", d.nome_deck)}
       <span><b>${esc(d.nome_deck)}</b><small>${esc(cmds)}</small></span>
       <span class="sc" style="color:${scoreColor(pts)}">${pts != null ? Math.round(pts) : ""}</span></button>`;
   }).join("");
@@ -936,7 +939,7 @@ function cardHTML(d){
   const cmd = d.cmds.join(" · ");
   const pips = d.corOk ? (d.cores.length ? d.cores : ["C"]).map(c => pipHTML(c)).join("") : `<span class="cor-tbc">cor a confirmar</span>`;
   return `<button class="card" data-deck="${esc(d.nome)}" aria-label="${esc(d.nome)}">
-    ${d.art ? imgTag(d.art, d.img, "art", "", d.nome) : `<span class="art"></span>`}
+    ${d.art ? imgTag(d.art, d.img, "art", "", d.nome) : phTag("art", d.nome)}
     <span class="shade"></span>
     ${rank ? `<span class="rank">#${rank}</span>` : ""}
     ${taken ? `<span class="taken">ESCOLHIDO</span>` : ""}
@@ -1200,7 +1203,7 @@ async function openDeckSheet(d){
   const who = (state.chosenMap || chosenMap())[d.nome];
   const rank = state.rankByName[d.nome];
   $("#deckBody").innerHTML = `
-    <div class="dhero">${d.art ? imgTag(d.art, d.img, "", "", d.nome) : ""}</div>
+    <div class="dhero">${d.art ? imgTag(d.art, d.img, "", "", d.nome) : phTag("", d.nome)}</div>
     <div class="dhead">
       <h1>${esc(d.nome)}</h1>
       <div class="sub">${esc(d.cmds.join(" · "))}</div>
@@ -1246,7 +1249,7 @@ function renderDeckDetail(d, cartas, body){
       `<button class="row" data-i="${c._ri}"><span class="q">${c.quantidade || 1}x</span><span class="n">${esc(c.nome)}</span>${manaHTML(c.mana_cost)}</button>`).join("") + `</div>`;
   }).join("");
   const galHTML = `<div class="gal">` + state.cardList.map(c =>
-    `<button data-i="${c._ri}" aria-label="${esc(c.nome)}">${c.imagem_url ? imgTag(smallUrl(c.imagem_url), c.imagem_url, "", c.nome) : ""}${(c.quantidade || 1) > 1 ? `<i>${c.quantidade}x</i>` : ""}</button>`).join("") + `</div>`;
+    `<button data-i="${c._ri}" aria-label="${esc(c.nome)}">${c.imagem_url ? imgTag(smallUrl(c.imagem_url), c.imagem_url, "", c.nome) : phTag("", c.nome)}${(c.quantidade || 1) > 1 ? `<i>${c.quantidade}x</i>` : ""}</button>`).join("") + `</div>`;
   const load = $("#dLoad"); if (load) load.remove();
   body.insertAdjacentHTML("beforeend", `
     <div class="acts"><button class="btn pri" id="bDl">Baixar lista (.txt)</button><button class="btn" id="bCp">Copiar lista</button></div>
