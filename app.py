@@ -4,6 +4,10 @@ import os
 import re
 import base64
 import random
+import hmac
+import hashlib
+import time
+from types import SimpleNamespace
 from supabase import create_client
 from streamlit_option_menu import option_menu
 
@@ -24,38 +28,60 @@ def get_supabase_admin():
 
 sb_admin = get_supabase_admin()
 
-# --- AUTENTICAÇÃO ---
-def fazer_login(email, senha):
-    """Login restrito ao administrador. Retorna (user, erro)."""
-    try:
-        resp = sb.auth.sign_in_with_password({"email": email, "password": senha})
-    except Exception as e:
-        return None, str(e)
-    if not verificar_admin(resp.user.email):
+# --- AUTENTICAÇÃO (administrador único; credencial só nos Secrets) ---
+MAX_FALHAS_LOGIN = 5
+BLOQUEIO_LOGIN_SEG = 15 * 60
+
+@st.cache_resource
+def _estado_login():
+    # Compartilhado entre todas as sessões: a trava vale para o app inteiro.
+    return {"falhas": 0, "bloqueado_ate": 0.0}
+
+def _igual(a, b):
+    return hmac.compare_digest(str(a).encode("utf-8"), str(b).encode("utf-8"))
+
+def _confere_senha(senha, cfg):
+    """Aceita 'senha_hash' (pbkdf2_sha256$iteracoes$sal_hex$hash_hex) ou 'senha' em texto."""
+    if "senha_hash" in cfg:
         try:
-            sb.auth.sign_out()
+            _alg, iteracoes, sal, esperado = str(cfg["senha_hash"]).split("$")
+            calculado = hashlib.pbkdf2_hmac(
+                "sha256", senha.encode("utf-8"), bytes.fromhex(sal), int(iteracoes)
+            ).hex()
+            return _igual(calculado, esperado)
         except Exception:
-            pass
-        return None, "restrito"
-    return resp.user, None
+            return False
+    return _igual(senha, cfg["senha"])
+
+def fazer_login(email, senha):
+    """Login único do administrador, conferido contra st.secrets["admin"].
+    Retorna (usuario, erro). erro: None, "invalido", "bloqueado" ou "indisponivel"."""
+    estado = _estado_login()
+    if time.time() < estado["bloqueado_ate"]:
+        return None, "bloqueado"
+    try:
+        cfg = st.secrets["admin"]
+        email_ok = str(cfg["email"]).strip().lower()
+        if not email_ok or not ("senha_hash" in cfg or str(cfg["senha"])):
+            raise KeyError("admin")
+    except Exception:
+        return None, "indisponivel"
+    ok_email = _igual(email.strip().lower(), email_ok)
+    ok_senha = _confere_senha(senha, cfg)
+    if ok_email and ok_senha:
+        estado["falhas"] = 0
+        return SimpleNamespace(email=email_ok), None
+    estado["falhas"] += 1
+    if estado["falhas"] >= MAX_FALHAS_LOGIN:
+        estado["falhas"] = 0
+        estado["bloqueado_ate"] = time.time() + BLOQUEIO_LOGIN_SEG
+        return None, "bloqueado"
+    return None, "invalido"
 
 def fazer_logout():
-    try:
-        sb.auth.sign_out()
-    except:
-        pass
     for key in list(st.session_state.keys()):
         del st.session_state[key]
     st.rerun()
-
-def verificar_admin(email):
-    try:
-        resultado = sb_admin.table("perfis").select("is_admin").eq("email", email).execute().data
-        if resultado:
-            return resultado[0].get("is_admin", False)
-    except:
-        pass
-    return False
 
 # --- TELA DE LOGIN ---
 TEXTO_APRESENTACAO = """
@@ -854,8 +880,10 @@ else:
                         st.session_state.is_admin = True
                         st.session_state.dados_carregados = False
                         st.rerun()
-                    elif _erro == "restrito":
-                        st.error("Acesso restrito ao administrador.")
+                    elif _erro == "bloqueado":
+                        st.error("Muitas tentativas. Aguarde alguns minutos e tente de novo.")
+                    elif _erro == "indisponivel":
+                        st.error("Login do administrador não configurado.")
                     else:
                         st.error("E-mail ou senha incorretos.")
 
@@ -2036,7 +2064,7 @@ elif aba == "Torneios":
                 if not nome_torneio.strip():
                     st.error("Dê um nome ao torneio.")
                 else:
-                    criar_torneio(nome_torneio.strip(), modo_jogo_torneio.strip(), int(qtd_classificados_novo), st.session_state.usuario_email)
+                    criar_torneio(nome_torneio.strip(), modo_jogo_torneio.strip(), int(qtd_classificados_novo), "admin")
                     st.success(f"Torneio '{nome_torneio}' criado! Selecione-o na lista acima para adicionar participantes.")
                     st.rerun()
     else:
