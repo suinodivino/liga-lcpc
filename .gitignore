@@ -1,0 +1,8 @@
+config.yaml
+config.yaml.txt
+config*.yaml
+log_auditoria.txt
+*.log
+secrets.toml
+.streamlit/secrets.toml
+.env
