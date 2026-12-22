@@ -165,7 +165,7 @@ def carregar_dados():
     partidas_raw = sb_admin.table("partidas").select("*").order("id").execute().data
     if partidas_raw:
         partidas = pd.DataFrame([{
-            "ID": p["id"], "Local": p["local"], "Modo": p["modo"],
+            "ID": p["id"], "Local": p["local"], "Modo": modo_corrigido(p["id"], p["modo"]),
             "Jogadores": p["qtd_jogadores"], "Detalhes_Pontuacao": p["detalhes"]
         } for p in partidas_raw])
     else:
@@ -369,6 +369,43 @@ def salvar_partida(local, modo, qtd_jogadores, detalhes):
 
 def excluir_partida_db(partida_id):
     sb_admin.table("partidas").delete().eq("id", int(partida_id)).execute()
+
+# --- MODOS DE JOGO: cinco modos distintos, sem aliases que fundam um no outro ---
+MODO_SOLO = "SOLO"
+MODO_2X2 = "2X2"
+MODO_DRAGAO = "DRAGÃO DE DUAS CABEÇAS"
+MODO_ARCH = "ARCH ENEMY"
+MODO_PENTAGRAMA = "PENTAGRAMA"
+MODOS_PARTIDA = [MODO_SOLO, MODO_2X2, MODO_DRAGAO, MODO_ARCH, MODO_PENTAGRAMA]
+DESCRICAO_MODOS = {
+    MODO_SOLO: "Individual: cada jogador por si.",
+    MODO_2X2: "Duplas em que cada jogador tem vida e turnos próprios. Não jogam juntos, não atacam juntos e não defendem um ao outro.",
+    MODO_DRAGAO: "Duplas com vida compartilhada. Jogam simultaneamente e um pode defender o outro.",
+    MODO_ARCH: "Um jogador (o Arch Enemy) contra três.",
+    MODO_PENTAGRAMA: "Individual, com alvos específicos, para 5 jogadores.",
+}
+# Transição: antes de o script SQL de migração rodar, estas 4 partidas ainda têm o rótulo antigo no banco.
+# Só vale se o rótulo gravado for exatamente o antigo; depois da migração esta tabela não tem mais efeito.
+MODO_LEGADO = {9: ("ARCH ENEMY", MODO_PENTAGRAMA), 11: ("ARCH ENEMY", MODO_PENTAGRAMA),
+               12: ("ARCH ENEMY", MODO_PENTAGRAMA), 13: ("DRAGÃO DE DUAS CABEÇAS", MODO_2X2)}
+
+def modo_corrigido(partida_id, modo):
+    antigo, novo = MODO_LEGADO.get(partida_id, (None, None))
+    return novo if antigo is not None and modo == antigo else modo
+
+def pontos_duplas(local, venceu):
+    # 2X2 e Dragão de Duas Cabeças usam a mesma tabela
+    if local == "PRESENCIAL":
+        return 400 if venceu else 200
+    return 200 if venceu else 100
+
+def pontos_arch_enemy(local, arch_venceu):
+    # retorna (pontos do Arch Enemy, pontos de cada um dos três); SpellTable vale metade
+    if arch_venceu:
+        arch, cada = 400, 100
+    else:
+        arch, cada = 100, 200
+    return (arch, cada) if local == "PRESENCIAL" else (arch // 2, cada // 2)
 
 # --- FUNÇÕES DE TORNEIOS (SUÍÇO EM MESAS DE 4 + MATA-MATA EM MESAS DE 4) ---
 TAMANHO_MESA = 4
@@ -1587,16 +1624,17 @@ elif aba == "Nova Partida":
 
 
 
-        MODO_DUPLAS = "DUEL COMMANDER / DRAGÃO DE DUAS CABEÇAS"
-        MODO_PENTAGRAMA = "PENTAGRAMA"
-
         local_partida = st.selectbox("Local da Partida:", ["PRESENCIAL", "SPELLTABLE"], key="sel_local")
-        modo_partida = st.selectbox("Modo de Jogo:", ["SOLO", MODO_DUPLAS, MODO_PENTAGRAMA], key="sel_modo")
+        modo_partida = st.selectbox("Modo de Jogo:", MODOS_PARTIDA, key="sel_modo")
+        st.caption(DESCRICAO_MODOS[modo_partida])
 
-        if modo_partida == MODO_DUPLAS:
+        if modo_partida in (MODO_2X2, MODO_DRAGAO):
             qtd_duplas = st.selectbox("Quantidade de Duplas:", [2, 3, 4], index=0, key="sel_qtd_duplas")
             qtd_jogadores = qtd_duplas * 2
-            st.info(f"Modo Duel Commander / Dragão de Duas Cabeças: {qtd_duplas} duplas ({qtd_jogadores} jogadores).")
+            st.info(f"Modo {modo_partida}: {qtd_duplas} duplas ({qtd_jogadores} jogadores).")
+        elif modo_partida == MODO_ARCH:
+            qtd_jogadores = 4
+            st.info("Modo Arch Enemy fixado em 4 jogadores: 1 Arch Enemy contra 3.")
         elif modo_partida == MODO_PENTAGRAMA:
             qtd_jogadores = 5
             st.info("Modo Pentagrama fixado em 5 jogadores.")
@@ -1606,7 +1644,7 @@ elif aba == "Nova Partida":
         st.divider()
         st.subheader("Configuração dos Integrantes da Mesa")
 
-        if modo_partida == MODO_DUPLAS:
+        if modo_partida in (MODO_2X2, MODO_DRAGAO):
             letras_duplas = ["A", "B", "C", "D"]
             duplas_config = {}
             colunas_duplas = st.columns(qtd_duplas)
@@ -1668,8 +1706,8 @@ elif aba == "Nova Partida":
                 letras_disponiveis = [letras_duplas[i] for i in range(qtd_duplas)]
                 vencedor_dupla = st.radio("Qual dupla venceu?", [f"DUPLA {l}" for l in letras_disponiveis], key="rad_vencedor_dupla")
                 letra_vencedora = vencedor_dupla.replace("DUPLA ", "")
-                pts_vencedor = 400 if local_partida == "PRESENCIAL" else 200
-                pts_perdedor = 200 if local_partida == "PRESENCIAL" else 100
+                pts_vencedor = pontos_duplas(local_partida, True)
+                pts_perdedor = pontos_duplas(local_partida, False)
 
                 if st.button("Gravar Resultado das Duplas", key="btn_salvar_duplas"):
                     detalhes = []
@@ -1689,6 +1727,81 @@ elif aba == "Nova Partida":
                     st.rerun()
             else:
                 st.info("Aguardando a seleção de todos os integrantes, decks e comandantes para liberar a gravação...")
+
+        elif modo_partida == MODO_ARCH:
+            selecionados_nomes = []
+            colunas_arch = st.columns(4)
+            dados_arch = []
+            for i in range(4):
+                with colunas_arch[i]:
+                    st.markdown("#### ARCH ENEMY" if i == 0 else f"#### Time — Jogador {i}")
+                    opcoes_filtradas = ["Selecione...", OPCAO_CONVIDADO] + [n for n in list(mapa_exib_para_real.keys()) if n not in selecionados_nomes]
+                    jog_escolhido = st.selectbox("Arch Enemy:" if i == 0 else f"Jogador {i}:", opcoes_filtradas, key=f"arch_j_{i}")
+                    deck_escolhido = "Selecione..."
+                    cmd_escolhido = "Selecione..."
+                    jog_final = jog_escolhido
+                    if jog_escolhido == OPCAO_CONVIDADO:
+                        jog_final, deck_escolhido, cmd_escolhido = _campo_convidado(f"arch_{i}")
+                    elif jog_escolhido in mapa_exib_para_real:
+                        selecionados_nomes.append(jog_escolhido)
+                        real_key = mapa_exib_para_real[jog_escolhido]
+                        decks_jog = st.session_state.jogadores[real_key]["decks"]
+                        mapa_cmd_dk = {}
+                        for dk_n, dk_i in decks_jog.items():
+                            for c in [dk_i.get("comandante_primario",""), dk_i.get("comandante_secundario",""), dk_i.get("comandante_adicional","")]:
+                                if c:
+                                    mapa_cmd_dk.setdefault(c, [])
+                                    if dk_n not in mapa_cmd_dk[c]:
+                                        mapa_cmd_dk[c].append(dk_n)
+                        cmd_direto = st.selectbox("Comandante:", ["Selecione..."] + list(mapa_cmd_dk.keys()), key=f"arch_cmd_{i}")
+                        if cmd_direto != "Selecione...":
+                            deck_escolhido = _resolver_deck_ambiguo(mapa_cmd_dk[cmd_direto], f"arch_{i}_dk")
+                            if deck_escolhido != "Selecione...":
+                                cmd_escolhido = cmd_direto
+                                st.caption(f"Deck: **{deck_escolhido}**")
+                        else:
+                            deck_escolhido = st.selectbox("Ou Deck:", ["Selecione..."] + list(decks_jog.keys()), key=f"arch_dk_{i}")
+                            if deck_escolhido != "Selecione...":
+                                dk_obj = decks_jog[deck_escolhido]
+                                opcoes_cmd = [c for c in [dk_obj.get("comandante_primario",""), dk_obj.get("comandante_secundario",""), dk_obj.get("comandante_adicional","")] if c]
+                                if len(opcoes_cmd) > 1:
+                                    cmd_sel = st.multiselect("Comandante(s):", opcoes_cmd, default=[opcoes_cmd[0]], key=f"arch_cmd2_{i}")
+                                    cmd_escolhido = " + ".join(cmd_sel) if cmd_sel else "Selecione..."
+                                else:
+                                    cmd_escolhido = opcoes_cmd[0] if opcoes_cmd else "Selecione..."
+                    dados_arch.append({"Jogador": jog_final, "Deck": deck_escolhido, "Comandante": cmd_escolhido})
+
+            validos_arch = [d for d in dados_arch if _eh_participante_valido(d["Jogador"]) and d["Deck"] != "Selecione..." and d["Comandante"] != "Selecione..."]
+
+            if len(validos_arch) == 4 and len({d["Jogador"] for d in validos_arch}) == 4:
+                st.divider()
+                st.subheader("Resultado — Arch Enemy")
+                quem_venceu = st.radio("Quem venceu?", ["Arch Enemy", "Time (os três)"], key="rad_vencedor_arch")
+                arch_venceu = quem_venceu == "Arch Enemy"
+                pts_arch, pts_time = pontos_arch_enemy(local_partida, arch_venceu)
+                st.caption(f"Arch Enemy: {pts_arch} pts · cada jogador do time: {pts_time} pts")
+                if st.button("Gravar Resultado Arch Enemy", key="btn_salvar_arch"):
+                    detalhes_arch = []
+                    for idx_a, cfg in enumerate(validos_arch):
+                        eh_arch = idx_a == 0
+                        venceu = arch_venceu if eh_arch else not arch_venceu
+                        detalhes_arch.append({
+                            "Jogador": cfg["Jogador"],
+                            "Deck": f"{cfg['Deck']} ({cfg['Comandante']})",
+                            "Pontos": pts_arch if eh_arch else pts_time,
+                            "Vencedor": venceu
+                        })
+                    novo_id = salvar_partida(local_partida, modo_partida, 4, detalhes_arch)
+                    nova_linha = pd.DataFrame([{"ID": novo_id, "Local": local_partida, "Modo": modo_partida, "Jogadores": 4, "Detalhes_Pontuacao": detalhes_arch}])
+                    st.session_state.partidas = pd.concat([st.session_state.partidas, nova_linha], ignore_index=True)
+                    for i in range(4):
+                        for k in [f"arch_j_{i}", f"arch_cmd_{i}", f"arch_dk_{i}", f"arch_cmd2_{i}", f"arch_{i}_conv_nome", f"arch_{i}_conv_cmd", f"arch_{i}_conv_c", f"arch_{i}_conv_deck_amb", f"arch_{i}_dk_deck_amb"]:
+                            if k in st.session_state: del st.session_state[k]
+                    if "rad_vencedor_arch" in st.session_state: del st.session_state["rad_vencedor_arch"]
+                    st.session_state.mensagem_sucesso_partida = "Resultado Arch Enemy gravado com sucesso!"
+                    st.rerun()
+            else:
+                st.info("Aguardando a seleção dos 4 jogadores (1 Arch Enemy e 3 do time), com decks e comandantes, para liberar o resultado...")
 
         elif modo_partida == MODO_PENTAGRAMA:
             selecionados_nomes = []
@@ -1867,24 +1980,16 @@ elif aba == "Statistics":
     with st.expander("Sobre a Liga"):
         st.markdown(TEXTO_APRESENTACAO, unsafe_allow_html=True)
     if not st.session_state.partidas.empty:
-        MODO_DUPLAS = "DUEL COMMANDER / DRAGÃO DE DUAS CABEÇAS"
-        MODO_PENTAGRAMA = "PENTAGRAMA"
-        # Compatibilidade com partidas antigas gravadas antes da renomeação dos modos
-        ALIASES_MODO = {
-            MODO_DUPLAS: [MODO_DUPLAS, "DRAGÃO DE DUAS CABEÇAS"],
-            MODO_PENTAGRAMA: [MODO_PENTAGRAMA, "ARCH ENEMY"],
-        }
-
         st.subheader("Filtros de Classificação")
         c1, c2, c3, c4 = st.columns(4)
         with c1: f_local = st.selectbox("Local:", ["TODOS", "PRESENCIAL", "SPELLTABLE"])
-        with c2: f_modo = st.selectbox("Modo:", ["TODOS", "SOLO", MODO_DUPLAS, MODO_PENTAGRAMA])
+        with c2: f_modo = st.selectbox("Modo:", ["TODOS"] + MODOS_PARTIDA)
         with c3: f_tipo = st.selectbox("Ranking por:", ["Competidor", "Deck", "Comandante"])
         with c4: f_metrica = st.selectbox("Métrica:", ["Pontuação", "Vitórias"])
 
         df = st.session_state.partidas.copy()
         if f_local != "TODOS": df = df[df["Local"] == f_local]
-        if f_modo != "TODOS": df = df[df["Modo"].isin(ALIASES_MODO.get(f_modo, [f_modo]))]
+        if f_modo != "TODOS": df = df[df["Modo"] == f_modo]
 
         if not df.empty:
             dados_rank = []
