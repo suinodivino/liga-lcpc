@@ -2,6 +2,18 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>
+/* splash: decide agora, antes da primeira pintura (uma vez por sessão do navegador) */
+(function(){
+  try{
+    var c = navigator.connection;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || (c && c.saveData)) return;
+    if (sessionStorage.getItem("liga_suino_intro_v1")) return;
+    sessionStorage.setItem("liga_suino_intro_v1", "1");
+    document.documentElement.classList.add("intro-on");
+  }catch(e){}
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Liga do Suíno</title>
 <meta name="description" content="Liga Commander Pré-Con: classificação, jogadores, decks precon e torneios.">
@@ -33,12 +45,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--gold)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
+/* ---------- splash de abertura ---------- */
+.intro{display:none}
+html.intro-on .intro{display:flex;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center;background:var(--bg);opacity:1;transition:opacity .4s ease;overscroll-behavior:contain;touch-action:none}
+.intro.out{opacity:0;pointer-events:none}
+.introv{width:min(92vw,80vh,720px);aspect-ratio:1;-webkit-mask-image:radial-gradient(circle closest-side,#000 96%,transparent 100%);mask-image:radial-gradient(circle closest-side,#000 96%,transparent 100%)}
+.introv video{display:block;width:100%;height:100%;object-fit:contain}
+.introskip{position:absolute;top:calc(14px + var(--safe-t));right:14px;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid rgba(var(--acc-rgb),.6);background:rgba(var(--deep-rgb),.55);color:var(--gold2);font-weight:600;font-size:14px}
+
 /* ---------- topo ---------- */
 header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;
   padding:calc(10px + var(--safe-t)) 14px 10px;background:rgba(var(--bg-rgb),.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);min-width:0}
-.brand img{height:46px;width:auto;display:block;filter:drop-shadow(0 0 8px rgba(var(--acc-rgb),.35))}
+.brand img{height:52px;width:auto;display:block;border-radius:50%;filter:drop-shadow(0 0 8px rgba(var(--acc-rgb),.35))}
 .brand b{font-family:var(--serif);font-size:18px;letter-spacing:.06em;white-space:nowrap}
 .brand b i{font-style:normal;color:var(--gold)}
 .top .sp{flex:1}
@@ -59,6 +79,7 @@ header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(82vw,320px);z-index:71;background:var(--bg2);border-left:1px solid var(--line);
   transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);padding:calc(16px + var(--safe-t)) 14px calc(16px + var(--safe-b));display:flex;flex-direction:column;gap:4px}
 .drawer.on{transform:none}
+.drawer .dlogo{display:block;width:104px;height:104px;margin:4px auto 6px;border-radius:50%;filter:drop-shadow(0 0 10px rgba(var(--acc-rgb),.35))}
 .drawer h4{margin:6px 8px 10px;font-family:var(--serif);letter-spacing:.1em;color:var(--gold);font-size:13px;text-transform:uppercase}
 .drawer a{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:12px;text-decoration:none;color:var(--text)}
 .drawer a:hover,.drawer a:active{background:var(--surface)}
@@ -357,9 +378,40 @@ footer{max-width:1100px;margin:0 auto;padding:0 14px calc(100px + var(--safe-b))
 </head>
 <body>
 
+<div class="intro" id="intro">
+  <div class="introv" aria-hidden="true"><video id="introVideo" muted playsinline autoplay preload="auto" poster="logo.png"></video></div>
+  <button type="button" class="introskip" id="introSkip">Pular</button>
+</div>
+<script>
+(function(){
+  var el = document.getElementById("intro");
+  if (!document.documentElement.classList.contains("intro-on")){ el.remove(); return; }
+  var v = document.getElementById("introVideo"), done = false, started = false, tStart, tMax;
+  function finish(){
+    if (done) return; done = true; clearTimeout(tStart); clearTimeout(tMax);
+    window.removeEventListener("keydown", onKey, true);
+    try { v.pause(); v.removeAttribute("src"); v.load(); } catch(e){}
+    el.classList.add("out");
+    setTimeout(function(){ el.remove(); document.documentElement.classList.remove("intro-on"); }, 400);
+  }
+  function onKey(e){ if (e.key === "Escape"){ e.stopPropagation(); e.preventDefault(); finish(); } }
+  window.addEventListener("keydown", onKey, true);
+  el.addEventListener("click", finish);
+  v.addEventListener("ended", finish);
+  v.addEventListener("error", finish);
+  v.addEventListener("playing", function(){ started = true; clearTimeout(tStart); });
+  tMax = setTimeout(finish, 6500);      // limite de segurança
+  tStart = setTimeout(function(){ if (!started) finish(); }, 3500);   // não começou a tocar: segue para a página
+  try {
+    v.muted = true; v.src = "intro.mp4";
+    var p = v.play(); if (p && p.catch) p.catch(finish);   // autoplay bloqueado: pula direto
+  } catch(e){ finish(); }
+})();
+</script>
+
 <header class="top">
   <a class="brand" href="#tab=statistics" aria-label="Liga do Suíno - início">
-    <img src="logo.png" alt="" onerror="this.style.display='none'">
+    <img src="logo.png" alt="Liga do Suíno" onerror="this.style.display='none'">
     <b>LIGA DO <i>SUÍNO</i></b>
   </a>
   <span class="sp"></span>
@@ -368,7 +420,8 @@ footer{max-width:1100px;margin:0 auto;padding:0 14px calc(100px + var(--safe-b))
 
 <div class="drawer-bg" id="drawerBg"></div>
 <nav class="drawer" id="drawer" aria-label="Menu principal">
-  <h4>Liga do Suíno</h4>
+  <img class="dlogo" src="logo.png" alt="" onerror="this.style.display='none'">
+  <h4 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:-1px">Liga do Suíno</h4>
   <a href="#tab=statistics" data-t="statistics">Estatísticas</a>
   <a href="#tab=jogadores" data-t="jogadores">Jogadores</a>
   <a href="#tab=decks" data-t="decks">Decks</a>
