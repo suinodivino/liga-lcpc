@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Liga LCPC</title>
+<title>Liga do Suíno</title>
 <meta name="description" content="Liga Commander Pré-Con: classificação, jogadores, decks precon e torneios.">
 <meta name="theme-color" content="#07130f">
 <link rel="icon" href="logo.png">
@@ -14,8 +14,9 @@
 <style>
 :root{
   --bg:#07130f; --bg2:#0b1c16; --surface:#102a21; --surface2:#173a2d; --line:#1f4a39;
-  --text:#e6f5ee; --muted:#86a898; --sub:#b3d1c3; --gold:#3ddc97; --gold2:#9af0c6; --on-acc:#03210f;
-  --acc-rgb:61,220,151; --bg-rgb:7,19,15; --deep-rgb:4,12,9; --deep:#020a07; --glow-rgb:30,160,110;
+  --text:#f0ead8; --muted:#8fae9f; --sub:#bcd5c8; --gold:#C9A227; --gold2:#E2C766; --on-acc:#1b1503;
+  --mint:#3ddc97; --mint-rgb:61,220,151;
+  --acc-rgb:201,162,39; --bg-rgb:7,19,15; --deep-rgb:4,12,9; --deep:#020a07; --glow-rgb:30,160,110;
   --hero1:#12382a; --hero2:#0b2219; --hero3:#16301f;
   --good:#00cc66; --bad:#ff4444;
   --radius:16px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
@@ -25,7 +26,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.45;
-  background-image:radial-gradient(900px 500px at 85% -10%,rgba(var(--acc-rgb),.10),transparent 60%),radial-gradient(700px 500px at -10% 10%,rgba(var(--glow-rgb),.14),transparent 60%);
+  background-image:repeating-linear-gradient(135deg,rgba(var(--acc-rgb),.03) 0 1px,transparent 1px 7px),radial-gradient(900px 500px at 85% -10%,rgba(var(--acc-rgb),.10),transparent 60%),radial-gradient(700px 500px at -10% 10%,rgba(var(--glow-rgb),.14),transparent 60%);
   background-attachment:fixed;min-height:100vh}
 body.lock{overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -37,8 +38,8 @@ header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:
   padding:calc(10px + var(--safe-t)) 14px 10px;background:rgba(var(--bg-rgb),.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);min-width:0}
-.brand img{height:34px;width:auto;display:block}
-.brand b{font-family:var(--serif);font-size:17px;letter-spacing:.06em;white-space:nowrap}
+.brand img{height:46px;width:auto;display:block;filter:drop-shadow(0 0 8px rgba(var(--acc-rgb),.35))}
+.brand b{font-family:var(--serif);font-size:18px;letter-spacing:.06em;white-space:nowrap}
 .brand b i{font-style:normal;color:var(--gold)}
 .top .sp{flex:1}
 .icon-btn{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--surface);}
@@ -53,7 +54,7 @@ header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:
 .bnav button.on::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:28px;height:3px;border-radius:0 0 4px 4px;background:var(--gold)}
 
 /* ---------- menu ---------- */
-.drawer-bg{position:fixed;inset:0;z-index:70;background:rgba(2,6,14,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-bg{position:fixed;inset:0;z-index:70;background:rgba(var(--deep-rgb),.65);opacity:0;pointer-events:none;transition:opacity .2s}
 .drawer-bg.on{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(82vw,320px);z-index:71;background:var(--bg2);border-left:1px solid var(--line);
   transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);padding:calc(16px + var(--safe-t)) 14px calc(16px + var(--safe-b));display:flex;flex-direction:column;gap:4px}
@@ -83,7 +84,7 @@ main{max-width:1100px;margin:0 auto;padding:18px 14px calc(96px + var(--safe-b))
 .search{position:relative;margin:0 0 10px}
 .search input{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);
   padding:0 44px 0 44px;font-size:16px;font-family:inherit}
-.search input::placeholder{color:#6f7d97}
+.search input::placeholder{color:var(--muted)}
 .search input{text-overflow:ellipsis}
 .search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .search svg{position:absolute;left:14px;top:15px;width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round}
@@ -126,12 +127,12 @@ select{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);ba
 @media(min-width:980px){.grid{grid-template-columns:repeat(3,1fr)}}
 .card{position:relative;display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
   background:var(--surface);aspect-ratio:16/10;padding:0;isolation:isolate;transition:transform .15s,border-color .15s}
-.card:hover{border-color:#3a4d75;transform:translateY(-2px)}
+.card:hover{border-color:rgba(var(--acc-rgb),.6);transform:translateY(-2px)}
 .card:active{transform:scale(.985)}
 .card .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;background:linear-gradient(135deg,var(--surface2),var(--bg2))}
 .card .shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(var(--deep-rgb),.15) 0%,rgba(var(--deep-rgb),.25) 35%,rgba(var(--deep-rgb),.92) 100%)}
 .card .rank{position:absolute;top:10px;left:10px;background:rgba(var(--deep-rgb),.75);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:3px 9px;font-weight:700;font-size:13px;backdrop-filter:blur(4px)}
-.card .taken{position:absolute;top:10px;right:10px;background:rgba(var(--acc-rgb),.92);color:var(--on-acc);border-radius:99px;padding:3px 10px;font-weight:700;font-size:11px;letter-spacing:.03em}
+.card .taken{position:absolute;top:10px;right:10px;background:rgba(var(--mint-rgb),.92);color:var(--on-acc);border-radius:99px;padding:3px 10px;font-weight:700;font-size:11px;letter-spacing:.03em}
 .card .info{position:absolute;left:0;right:0;bottom:0;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:end}
 .card h3{margin:0;font-size:17px;line-height:1.2;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.7);grid-column:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card .cmd{grid-column:1;color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -198,19 +199,35 @@ details.match .win{color:var(--gold2);font-size:14px}
 .tblwrap{overflow-x:auto;padding:0 12px 12px}
 table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
-.tbl td{padding:9px 8px;border-bottom:1px solid rgba(37,51,79,.6);vertical-align:top}
+.tbl td{padding:9px 8px;border-bottom:1px solid rgba(31,74,57,.7);vertical-align:top}
 .tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
 .tbl tr.w td{color:var(--gold2);font-weight:600}
 
+
+/* ---------- identidade visual: Estatísticas ---------- */
+#tab-statistics .hero{border-color:rgba(var(--acc-rgb),.5);box-shadow:inset 0 0 0 3px var(--hero2),inset 0 0 0 4px rgba(var(--acc-rgb),.22),0 6px 22px rgba(var(--deep-rgb),.45)}
+#tab-statistics .hero h1{font-size:34px;line-height:1.12;color:var(--gold2);letter-spacing:.06em;text-shadow:0 2px 14px rgba(var(--deep-rgb),.6)}
+#tab-statistics .fcard,#tab-statistics .cbox{border-color:rgba(var(--acc-rgb),.38);box-shadow:inset 0 0 0 3px var(--surface),inset 0 0 0 4px rgba(var(--acc-rgb),.14),0 4px 16px rgba(var(--deep-rgb),.35)}
+#tab-statistics .fgroup>span{color:var(--gold)}
+#tab-statistics .kpi{border-color:rgba(var(--acc-rgb),.32);box-shadow:0 2px 10px rgba(var(--deep-rgb),.3)}
+#tab-statistics .kpi b{color:var(--gold2)}
+#tab-statistics .cbox h4{font-family:var(--serif);font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--gold2)}
+#tab-statistics .sect::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(var(--acc-rgb),.7),transparent)}
+#tab-statistics .rkrow,#tab-statistics details.match{border-color:rgba(var(--acc-rgb),.24);box-shadow:0 2px 8px rgba(var(--deep-rgb),.25)}
+#tab-statistics .rkrow.top{border-color:rgba(var(--acc-rgb),.62)}
+#tab-statistics .morebtn{border-color:rgba(var(--acc-rgb),.38);color:var(--gold2)}
+@media(min-width:760px){#tab-statistics .cbox>svg.chart{max-width:560px;margin:0 auto}}
+.medal{display:block;width:28px;height:28px;margin:0 auto}
+.win .ico{width:16px;height:16px;margin-right:6px;vertical-align:-3px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- gráficos ---------- */
 .cbox{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:12px 12px 10px;margin-bottom:12px}
 .cbox h4{margin:2px 4px 6px;font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.03em}
 svg.chart{width:100%;height:auto;display:block}
 .chart text{font-family:var(--sans);fill:var(--sub);font-size:9.5px}
-.chart .cv{fill:#e9eef7;font-weight:700;font-size:10.5px}
-.chart .gl{stroke:rgba(140,154,179,.18);stroke-width:1}
-.chart .ax{fill:#6f7d97;font-size:9px}
+.chart .cv{fill:var(--text);font-weight:700;font-size:10.5px}
+.chart .gl{stroke:rgba(var(--acc-rgb),.14);stroke-width:1}
+.chart .ax{fill:var(--muted);font-size:9px}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 4px 2px;font-size:13px;color:var(--sub)}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .leg b{color:var(--text);font-variant-numeric:tabular-nums}
@@ -222,7 +239,7 @@ svg.chart{width:100%;height:auto;display:block}
 .prose p{margin:0 0 18px}
 .prose .sign{margin-top:26px;color:var(--text)}
 .prose .sign strong{font-family:var(--serif);color:var(--gold2);letter-spacing:.02em}
-.gloss{scroll-margin-top:72px;margin-top:34px;padding-top:6px;border-top:1px solid var(--line)}
+.gloss{scroll-margin-top:84px;margin-top:34px;padding-top:6px;border-top:1px solid var(--line)}
 .gloss h2{font-family:var(--serif);font-size:20px;color:var(--gold);margin:14px 0 10px;letter-spacing:.04em}
 .gloss dt{color:var(--text);font-weight:700;margin-top:12px}
 .gloss dd{margin:2px 0 0}
@@ -256,7 +273,7 @@ svg.chart{width:100%;height:auto;display:block}
 .st.FINALIZADO{background:rgba(var(--acc-rgb),.18);color:var(--gold2)}
 .st.MATA_MATA{background:rgba(216,83,63,.2);color:#ff9d8f}
 .st.CLASSIFICATORIA{background:rgba(61,134,201,.22);color:#9ccaf5}
-.st.CONFIGURANDO{background:rgba(140,154,179,.2);color:var(--sub)}
+.st.CONFIGURANDO{background:rgba(143,174,159,.2);color:var(--sub)}
 .champ{margin:14px 16px 0;padding:16px;border-radius:16px;border:1px solid rgba(var(--acc-rgb),.45);background:linear-gradient(135deg,rgba(var(--acc-rgb),.18),rgba(var(--acc-rgb),.05))}
 .champ b{font-family:var(--serif);font-size:22px;color:var(--gold2)}
 .champ div{margin-top:4px;color:var(--sub)}
@@ -265,13 +282,13 @@ svg.chart{width:100%;height:auto;display:block}
 .bcol{flex:0 0 78%;max-width:250px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
 .bcol h6{margin:0;text-align:center;color:var(--gold);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
 .bm{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);display:grid;gap:3px;font-size:14px}
-.bm .g{color:var(--gold2);font-weight:700}.bm .s{color:var(--good);font-weight:700}.bm .o{color:#7f8da5}
+.bm .g{color:var(--gold2);font-weight:700}.bm .s{color:var(--good);font-weight:700}.bm .o{color:var(--muted)}
 .bcap{margin:0 16px;color:var(--muted);font-size:12px}
 .tsec{margin:18px 16px 8px;font-family:var(--serif);letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:var(--gold)}
 details.rod{margin:0 16px 8px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 details.rod>summary{list-style:none;padding:13px 14px;font-weight:600;cursor:pointer;display:flex;align-items:center}
 details.rod .rb{padding:0 14px 12px;display:grid;gap:10px}
-.mesa{border-top:1px solid rgba(37,51,79,.7);padding-top:10px;font-size:14px}
+.mesa{border-top:1px solid rgba(31,74,57,.7);padding-top:10px;font-size:14px}
 .mesa .vs{font-weight:600}.mesa .ok{color:var(--gold2)}.mesa small{display:block;color:var(--muted);margin-top:2px}
 .prow{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;margin:0 16px 8px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 .prow small{color:var(--muted);display:block;overflow-wrap:anywhere}
@@ -306,7 +323,7 @@ details.rod .rb{padding:0 14px 12px;display:grid;gap:10px}
 .blk{margin:14px 16px 0}
 .blk h5{margin:0 0 6px;font-family:var(--serif);letter-spacing:.08em;color:var(--gold);font-size:13px;text-transform:uppercase;display:flex;justify-content:space-between}
 .blk h5 span{color:var(--muted);font-family:var(--sans)}
-.row{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid rgba(37,51,79,.6);background:transparent;text-align:left;padding:10px 4px;min-height:44px}
+.row{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid rgba(31,74,57,.7);background:transparent;text-align:left;padding:10px 4px;min-height:44px}
 .row:active{background:var(--surface)}
 .row .q{color:var(--gold);font-weight:700;width:28px;font-variant-numeric:tabular-nums}
 .row .n{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -341,9 +358,9 @@ footer{max-width:1100px;margin:0 auto;padding:0 14px calc(100px + var(--safe-b))
 <body>
 
 <header class="top">
-  <a class="brand" href="#tab=statistics" aria-label="Liga LCPC - início">
+  <a class="brand" href="#tab=statistics" aria-label="Liga do Suíno - início">
     <img src="logo.png" alt="" onerror="this.style.display='none'">
-    <b>LIGA <i>LCPC</i></b>
+    <b>LIGA DO <i>SUÍNO</i></b>
   </a>
   <span class="sp"></span>
   <button class="icon-btn" id="btnMenu" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -351,7 +368,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 14px calc(100px + var(--safe-b))
 
 <div class="drawer-bg" id="drawerBg"></div>
 <nav class="drawer" id="drawer" aria-label="Menu principal">
-  <h4>Liga LCPC</h4>
+  <h4>Liga do Suíno</h4>
   <a href="#tab=statistics" data-t="statistics">Estatísticas</a>
   <a href="#tab=jogadores" data-t="jogadores">Jogadores</a>
   <a href="#tab=decks" data-t="decks">Decks</a>
@@ -688,7 +705,7 @@ function chosenMap(){
   return m;
 }
 function scoreColor(p){
-  if (p == null || state.avg == null) return "#8c9ab3";
+  if (p == null || state.avg == null) return "var(--muted)";
   if (Math.abs(p - state.avg) < 0.01) return "#ffffff";
   return p > state.avg ? "var(--good)" : "var(--bad)";
 }
@@ -742,7 +759,7 @@ function calcRanking(partidas, f){
 
 /* ---------- gráficos (SVG, sem bibliotecas) ---------- */
 const PALETTE = ["#e8b95a","#4aa3df","#e2574c","#52b788","#b58bf0","#f08cb0","#8ad0d0","#c9a96e"];
-const VIRIDIS = ["#7c5cd6","#3e8fd0","#1fb5a0","#7bd36a","#f3e03b"];
+const VIRIDIS = ["#8a6d17","#a98a1d","#C9A227","#DDBE55","#F0DC95"];   // escala dourada (nome mantido)
 function viridis(t){
   t = Math.max(0, Math.min(1, t)) * (VIRIDIS.length - 1); const i = Math.min(Math.floor(t), VIRIDIS.length - 2), f = t - i;
   const a = VIRIDIS[i], b = VIRIDIS[i + 1], c = k => parseInt(a.slice(k, k + 2), 16) + (parseInt(b.slice(k, k + 2), 16) - parseInt(a.slice(k, k + 2), 16)) * f;
@@ -800,7 +817,7 @@ function chartDonut(partidas, f){
   let off = 0;
   const arcs = items.map(([k, v], i) => { const len = v / total * C; const el = `<circle cx="50" cy="50" r="40" fill="none" stroke="${PALETTE[i % PALETTE.length]}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 50 50)"><title>${esc(MODO_NOME[k] || k)}: ${v}</title></circle>`; off += len; return el; }).join("");
   const leg = `<div class="leg">` + items.map(([k, v], i) => `<span><i style="background:${PALETTE[i % PALETTE.length]}"></i>${esc(MODO_NOME[k] || k)} <b>${v}</b> <span style="color:var(--muted)">${Math.round(v / total * 100)}%</span></span>`).join("") + `</div>`;
-  return `<div class="donutwrap"><svg viewBox="0 0 100 100" class="chart" role="img" aria-label="Partidas por modo">${arcs}<text x="50" y="49" text-anchor="middle" style="fill:#e9eef7;font-size:17px;font-weight:700">${total}</text><text x="50" y="62" text-anchor="middle" style="font-size:8px">partidas</text></svg>${leg}</div>`;
+  return `<div class="donutwrap"><svg viewBox="0 0 100 100" class="chart" role="img" aria-label="Partidas por modo">${arcs}<text x="50" y="49" text-anchor="middle" style="fill:var(--text);font-size:17px;font-weight:700">${total}</text><text x="50" y="62" text-anchor="middle" style="font-size:8px">partidas</text></svg>${leg}</div>`;
 }
 
 function chipsHTML(group, options, current, wrap){
@@ -814,6 +831,12 @@ function renderStatsFilters(){
     `<div class="fgroup"><span>Ranking por</span>${chipsHTML("tipo", [["Competidor","Competidor"],["Deck","Deck"],["Comandante","Comandante"]], s.tipo)}</div>` +
     `<div class="fgroup"><span>Métrica</span>${chipsHTML("metrica", [["Pontuação","Pontuação"],["Vitórias","Vitórias"]], s.metrica)}</div>`;
 }
+const MEDAL_COR = [["#E2C766", "#8a6d17"], ["#cfd6d4", "#7d8885"], ["#cd8b52", "#7a4a22"]];
+function medalIcon(n){
+  const [f, st] = MEDAL_COR[n - 1];
+  return `<svg class="medal" viewBox="0 0 24 24" role="img" aria-label="${n}º lugar"><path d="M7 1.5h4l2.2 7H9.2z" fill="#2d6a4f"/><path d="M17 1.5h-4l-2.2 7h4z" fill="#245a41"/><circle cx="12" cy="15" r="7.5" fill="${f}" stroke="${st}" stroke-width="1.5"/><text x="12" y="18.3" text-anchor="middle" font-size="9.5" font-weight="800" font-family="Inter,sans-serif" fill="#1b1503">${n}</text></svg>`;
+}
+const TROFEU = `<svg class="ico" viewBox="0 0 24 24" role="img" aria-label="Vencedor"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 5H4v1a3 3 0 0 0 3 3M17 5h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M10 17h4"/></svg>`;
 function rankAvatar(nome, tipo, jog){
   if (tipo === "Competidor"){ return avatar(nome, jog && jog.foto_url, ""); }
   if (tipo === "Deck"){ const d = state.deckByName[nome]; return d && d.art ? `<img class="av sq" src="${esc(d.art)}" alt="" loading="lazy" decoding="async" data-name="${esc(nome)}" onerror="imgErr(this)">` : avatar(nome, "", "sq"); }
@@ -845,14 +868,13 @@ function renderStats(){
   else {
     const max = Math.max(...R.rows.map(r => r.valor), 1);
     const lim = s.all ? R.rows.length : 10;
-    const medal = ["🥇","🥈","🥉"];
     html += `<div class="rk">` + R.rows.slice(0, lim).map((r, i) => {
       const top = i < 3;
       const clickable = s.tipo === "Competidor" && r.jog;
       const tag = clickable ? "button" : "div";
       return `<${tag} class="rkrow ${top ? "top" : ""} ${clickable ? "clk" : ""}" ${clickable ? `data-jog="${esc(r.jog.nome)}"` : ""}>
         <i class="fill" style="width:${Math.max(4, r.valor / max * 100)}%"></i>
-        <span class="pos">${top ? medal[i] : i + 1}</span>${rankAvatar(r.nome, s.tipo, r.jog)}
+        <span class="pos">${top ? medalIcon(i + 1) : i + 1}</span>${rankAvatar(r.nome, s.tipo, r.jog)}
         <span class="nm">${esc(r.nome)}</span><span class="val">${r.valor}</span></${tag}>`;
     }).join("") + `</div>`;
     if (R.rows.length > 10) html += `<button class="morebtn" id="rkMore">${s.all ? "Mostrar só o top 10" : `Ver todos (${R.rows.length})`}</button>`;
@@ -867,7 +889,7 @@ function renderStats(){
       const det = p.detalhes || [];
       const venc = det.filter(i => i.Vencedor).map(i => i.Jogador);
       return `<details class="match"><summary><div class="l1"><span class="id">Partida #${seq[p.id]}</span><span class="tag">${esc(MODO_NOME[modoDe(p)] || modoDe(p))}</span><span class="tag">${esc(p.local)}</span></div>
-        <div class="win">🏆 ${esc(venc.join(", ") || "—")}</div></summary>
+        <div class="win">${TROFEU}${esc(venc.join(", ") || "—")}</div></summary>
         <div class="tblwrap"><table class="tbl"><thead><tr><th>Jogador</th><th>Deck</th><th class="n">Pts</th></tr></thead><tbody>` +
         det.map(i => `<tr class="${i.Vencedor ? "w" : ""}"><td>${esc(i.Jogador)}</td><td>${esc(i.Deck)}</td><td class="n">${esc(i.Pontos ?? 0)}</td></tr>`).join("") +
         `</tbody></table></div><div class="intid">registro interno #${p.id}</div></details>`;
@@ -1204,14 +1226,14 @@ $$("[data-close]").forEach(b => b.onclick = () => {
   const w = b.dataset.close;
   closeLayer(w === "deck" ? ["deck", "card"] : w === "jogador" ? ["jogador"] : ["torneio"]);
 });
-$("#bnav").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) nav({tab: b.dataset.t, jogador: null, torneio: null, deck: null, card: null}, {replace: true}); });
+$("#bnav").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) nav({tab: b.dataset.t, jogador: null, torneio: null, deck: null, card: null}, (readParams().tab || "statistics") === b.dataset.t ? {replace: true} : undefined); });
 
 let lastTab = null;
 function setTab(tab){
   $$(".tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + tab));
   $$("#bnav button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
   $$("#drawer a[data-t]").forEach(a => a.classList.toggle("cur", a.dataset.t === tab));
-  document.title = "Liga LCPC · " + TAB_TITLES[tab];
+  document.title = "Liga do Suíno · " + TAB_TITLES[tab];
   if (lastTab !== tab){ if (lastTab) window.scrollTo({top: 0, behavior: "instant"}); lastTab = tab; }
 }
 function setSheet(id, on){ $(id).classList.toggle("on", on); }
