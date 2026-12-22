@@ -7,6 +7,7 @@ import random
 import hmac
 import hashlib
 import time
+from datetime import date
 from types import SimpleNamespace
 from supabase import create_client
 from streamlit_option_menu import option_menu
@@ -360,10 +361,15 @@ def excluir_jogador_db(nome):
     deletar_foto(nome)
     sb_admin.table("jogadores").delete().eq("nome", nome).execute()
 
-def salvar_partida(local, modo, qtd_jogadores, detalhes):
+def temporada_sugerida(data_partida):
+    """Temporada = ano da partida (1º jan a 31 dez). Até 31/12/2026 a temporada se chama 26TEST."""
+    return "26TEST" if data_partida.year <= 2026 else str(data_partida.year)
+
+def salvar_partida(local, modo, qtd_jogadores, detalhes, temporada):
     result = sb_admin.table("partidas").insert({
         "local": local, "modo": modo,
-        "qtd_jogadores": qtd_jogadores, "detalhes": detalhes
+        "qtd_jogadores": qtd_jogadores, "detalhes": detalhes,
+        "temporada": temporada
     }).execute()
     return result.data[0]["id"]
 
@@ -1627,6 +1633,12 @@ elif aba == "Nova Partida":
         local_partida = st.selectbox("Local da Partida:", ["PRESENCIAL", "SPELLTABLE"], key="sel_local")
         modo_partida = st.selectbox("Modo de Jogo:", MODOS_PARTIDA, key="sel_modo")
         st.caption(DESCRICAO_MODOS[modo_partida])
+        data_partida = st.date_input("Data da partida:", value=date.today(), key="sel_data_partida")
+        _temp_sug = temporada_sugerida(data_partida)
+        temporada_partida = st.text_input("Temporada (sugerida pela data; pode editar):", value=_temp_sug, key=f"sel_temporada_{_temp_sug}").strip().upper()
+        if not temporada_partida:
+            st.warning("Informe a temporada da partida para liberar o lançamento.")
+            st.stop()
 
         if modo_partida in (MODO_2X2, MODO_DRAGAO):
             qtd_duplas = st.selectbox("Quantidade de Duplas:", [2, 3, 4], index=0, key="sel_qtd_duplas")
@@ -1720,7 +1732,7 @@ elif aba == "Nova Partida":
                                 "Pontos": pts_vencedor if venceu else pts_perdedor,
                                 "Vencedor": venceu
                             })
-                    novo_id = salvar_partida(local_partida, modo_partida, qtd_jogadores, detalhes)
+                    novo_id = salvar_partida(local_partida, modo_partida, qtd_jogadores, detalhes, temporada_partida)
                     nova_linha = pd.DataFrame([{"ID": novo_id, "Local": local_partida, "Modo": modo_partida, "Jogadores": qtd_jogadores, "Detalhes_Pontuacao": detalhes}])
                     st.session_state.partidas = pd.concat([st.session_state.partidas, nova_linha], ignore_index=True)
                     st.session_state.mensagem_sucesso_partida = "Resultado de duplas gravado com sucesso!"
@@ -1791,7 +1803,7 @@ elif aba == "Nova Partida":
                             "Pontos": pts_arch if eh_arch else pts_time,
                             "Vencedor": venceu
                         })
-                    novo_id = salvar_partida(local_partida, modo_partida, 4, detalhes_arch)
+                    novo_id = salvar_partida(local_partida, modo_partida, 4, detalhes_arch, temporada_partida)
                     nova_linha = pd.DataFrame([{"ID": novo_id, "Local": local_partida, "Modo": modo_partida, "Jogadores": 4, "Detalhes_Pontuacao": detalhes_arch}])
                     st.session_state.partidas = pd.concat([st.session_state.partidas, nova_linha], ignore_index=True)
                     for i in range(4):
@@ -1877,7 +1889,7 @@ elif aba == "Nova Partida":
                                 "Pontos": tabela_ae[local_partida][pos_idx],
                                 "Vencedor": pos_idx == 0
                             })
-                        novo_id = salvar_partida(local_partida, modo_partida, 5, detalhes_ae)
+                        novo_id = salvar_partida(local_partida, modo_partida, 5, detalhes_ae, temporada_partida)
                         nova_linha = pd.DataFrame([{"ID": novo_id, "Local": local_partida, "Modo": modo_partida, "Jogadores": 5, "Detalhes_Pontuacao": detalhes_ae}])
                         st.session_state.partidas = pd.concat([st.session_state.partidas, nova_linha], ignore_index=True)
                         for i in range(5):
@@ -1961,7 +1973,7 @@ elif aba == "Nova Partida":
                             pontos_obtidos = tabela_pontos[local_partida][qtd_jogadores][posicao_index]
                             nome_deck_completo = f"{config_mesa['Deck']} ({config_mesa['Comandante']})"
                             detalhes_finais.append({"Jogador": jog_nome, "Deck": nome_deck_completo, "Pontos": pontos_obtidos, "Vencedor": posicao_index == 0})
-                        novo_id = salvar_partida(local_partida, modo_partida, qtd_jogadores, detalhes_finais)
+                        novo_id = salvar_partida(local_partida, modo_partida, qtd_jogadores, detalhes_finais, temporada_partida)
                         nova_linha = pd.DataFrame([{"ID": novo_id, "Local": local_partida, "Modo": modo_partida, "Jogadores": qtd_jogadores, "Detalhes_Pontuacao": detalhes_finais}])
                         st.session_state.partidas = pd.concat([st.session_state.partidas, nova_linha], ignore_index=True)
                         for i in range(qtd_jogadores):
