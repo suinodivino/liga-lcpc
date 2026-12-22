@@ -84,6 +84,8 @@ main{max-width:1100px;margin:0 auto;padding:18px 14px calc(96px + var(--safe-b))
 .search input{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);
   padding:0 44px 0 44px;font-size:16px;font-family:inherit}
 .search input::placeholder{color:#6f7d97}
+.search input{text-overflow:ellipsis}
+.search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .search svg{position:absolute;left:14px;top:15px;width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round}
 .search .clr{position:absolute;right:6px;top:6px;width:38px;height:38px;border:0;background:transparent;color:var(--muted);font-size:22px;display:none}
 .search.has .clr{display:block}
@@ -175,6 +177,13 @@ select{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);ba
 .rkrow.clk:active{background:var(--surface2)}
 .av{position:relative;width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--surface2);display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px;overflow:hidden;flex:0 0 auto}
 .av.sq{border-radius:10px}
+.imgph{display:grid;place-items:center;background:linear-gradient(135deg,var(--surface2),var(--bg2));color:var(--muted);font-weight:700;font-family:var(--serif);letter-spacing:.04em;font-size:clamp(14px,4vw,26px);overflow:hidden}
+.starnote{margin:8px 2px 0;color:var(--muted);font-size:12px}
+.intid{padding:2px 14px 12px;color:var(--muted);font-size:12px}
+.cor-tbc{display:inline-block;padding:2px 9px;border:1px dashed var(--muted);border-radius:99px;color:var(--sub);font-size:11px;font-weight:600;letter-spacing:.02em}
+.dhead .cor-tbc{font-size:12px;padding:4px 12px}
+.notainfo{margin:8px 16px 0;color:var(--muted);font-size:12px;line-height:1.45}
+.fhint{display:block;margin-top:6px;color:var(--muted);font-size:12px}
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .fcard:empty{display:none}
 .av.big{width:96px;height:96px;font-size:32px}
@@ -225,7 +234,7 @@ svg.chart{width:100%;height:auto;display:block}
 .pcard small{color:var(--muted)}
 .drow{display:grid;grid-template-columns:78px 1fr auto;gap:12px;align-items:center;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:8px;text-align:left;margin-bottom:8px}
 .drow:active{background:var(--surface2)}
-.drow img,.drow .ph{width:78px;height:54px;border-radius:9px;object-fit:cover;background:linear-gradient(135deg,var(--surface2),var(--bg2))}
+.drow img,.drow .ph,.drow .imgph{width:78px;height:54px;border-radius:9px;object-fit:cover;background:linear-gradient(135deg,var(--surface2),var(--bg2))}
 .drow b{display:block;line-height:1.2}
 .drow small{color:var(--muted);display:block;margin-top:2px;overflow-wrap:anywhere}
 .drow .sc{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;padding-right:6px}
@@ -272,7 +281,7 @@ details.rod .rb{padding:0 14px 12px;display:grid;gap:10px}
 .sheet .bar h2{margin:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
 .sheet .inner{max-width:860px;margin:0 auto;padding-bottom:calc(40px + var(--safe-b))}
 .dhero{position:relative;aspect-ratio:16/9;max-height:340px;width:100%;overflow:hidden}
-.dhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dhero img,.dhero .imgph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .dhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--bg-rgb),.05),rgba(var(--bg-rgb),.55) 60%,var(--bg) 100%)}
 .dhead{position:relative;margin-top:-54px;z-index:1;padding:0 16px}
 .dhead h1{font-family:var(--serif);font-size:26px;line-height:1.15;margin:0 0 4px;letter-spacing:.02em}
@@ -299,6 +308,7 @@ details.rod .rb{padding:0 14px 12px;display:grid;gap:10px}
 @media(min-width:640px){.gal{grid-template-columns:repeat(5,1fr)}}
 .gal button{position:relative;border:0;padding:0;background:var(--surface);border-radius:8px;aspect-ratio:488/680;overflow:hidden}
 .gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal .imgph{width:100%;height:100%;font-size:18px}
 .gal i{position:absolute;right:4px;bottom:4px;background:rgba(var(--deep-rgb),.85);border-radius:8px;padding:1px 7px;font-size:12px;font-style:normal;font-weight:700}
 .loadbox{margin:30px 16px;color:var(--muted);text-align:center}
 
@@ -317,7 +327,7 @@ details.rod .rb{padding:0 14px 12px;display:grid;gap:10px}
 .viewer .oracle em{display:block;color:var(--gold2);font-style:normal;font-weight:600;margin-bottom:6px}
 
 footer{max-width:1100px;margin:0 auto;padding:0 14px calc(100px + var(--safe-b));color:var(--muted);font-size:12px;text-align:center}
-.toast{position:fixed;left:50%;bottom:calc(86px + var(--safe-b));transform:translate(-50%,20px);z-index:90;background:#fff;color:var(--bg);padding:11px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:.2s}
+.toast{position:fixed;left:50%;bottom:calc(86px + var(--safe-b));transform:translate(-50%,20px);z-index:90;background:var(--surface2);color:var(--text);border:1px solid var(--line);box-shadow:0 6px 20px rgba(var(--deep-rgb),.5);padding:11px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:.2s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -336,7 +346,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 14px calc(100px + var(--safe-b))
 <div class="drawer-bg" id="drawerBg"></div>
 <nav class="drawer" id="drawer" aria-label="Menu principal">
   <h4>Liga LCPC</h4>
-  <a href="#tab=statistics" data-t="statistics">Statistics</a>
+  <a href="#tab=statistics" data-t="statistics">Estatísticas</a>
   <a href="#tab=jogadores" data-t="jogadores">Jogadores</a>
   <a href="#tab=decks" data-t="decks">Decks</a>
   <a href="#tab=torneios" data-t="torneios">Torneios</a>
@@ -367,10 +377,10 @@ footer{max-width:1100px;margin:0 auto;padding:0 14px calc(100px + var(--safe-b))
 
   <!-- ===================== DECKS ===================== -->
   <section class="tab" id="tab-decks">
-    <div class="hero"><div class="kick">Catálogo</div><h1>Decks Precon</h1><p>Todos os precons da liga com pontuação da análise, comandantes e lista completa de cartas.</p></div>
+    <div class="hero"><div class="kick">Catálogo</div><h1>Decks Precon</h1><p>Todos os precons da liga com a Nota da Liga (avaliação interna da lista, em revisão), comandantes e lista completa de cartas.</p></div>
     <div class="search" id="searchBox">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Buscar deck, comandante, coleção…" aria-label="Buscar deck, comandante ou coleção">
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Deck ou comandante…" aria-label="Buscar deck, comandante ou coleção">
       <button class="clr" id="qClr" aria-label="Limpar busca">×</button>
     </div>
     <details class="filters" id="filters">
@@ -378,14 +388,14 @@ footer{max-width:1100px;margin:0 auto;padding:0 14px calc(100px + var(--safe-b))
       <div class="fbody">
         <div class="fl"><label for="sort">Ordenar por</label>
           <select id="sort">
-            <option value="pts_desc">Pontuação (maior)</option>
-            <option value="pts_asc">Pontuação (menor)</option>
+            <option value="pts_desc">Nota da Liga (maior)</option>
+            <option value="pts_asc">Nota da Liga (menor)</option>
             <option value="new">Lançamento (mais novo)</option>
             <option value="old">Lançamento (mais antigo)</option>
             <option value="az">Alfabético (A–Z)</option>
             <option value="za">Alfabético (Z–A)</option>
           </select></div>
-        <div class="fl"><span class="lbl">Cores do comandante</span><div class="chips" id="colorChips"></div></div>
+        <div class="fl"><span class="lbl">Cores do comandante</span><div class="chips" id="colorChips"></div><small class="fhint" id="colorHint" hidden>Decks com “cor a confirmar” ficam fora dos filtros de cor.</small></div>
         <div class="fl"><label for="setSel">Coleção</label><select id="setSel"><option value="">Todas</option></select></div>
         <div class="fl"><span class="lbl">Disponibilidade</span>
           <div class="chips" id="availChips">
@@ -430,7 +440,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 14px calc(100px + var(--safe-b))
 </footer>
 
 <nav class="bnav" id="bnav" aria-label="Seções">
-  <button data-t="statistics"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Statistics</button>
+  <button data-t="statistics"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Estatísticas</button>
   <button data-t="jogadores"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg>Jogadores</button>
   <button data-t="decks"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="12" height="16" rx="2"/><path d="M8 3h9a3 3 0 0 1 3 3v12"/></svg>Decks</button>
   <button data-t="torneios"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H4.5A1.5 1.5 0 0 0 3 7.5C3 10 5 11 8 11M16 6h3.5A1.5 1.5 0 0 1 21 7.5C21 10 19 11 16 11M12 13v4M8 20h8M10 17h4"/></svg>Torneios</button>
@@ -500,7 +510,7 @@ const ptCollator = new Intl.Collator("pt-BR", {sensitivity: "base"});
 let toastT;
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); }
 const TABS = ["statistics","jogadores","decks","torneios","sobre"];
-const TAB_TITLES = {statistics:"Statistics", jogadores:"Jogadores", decks:"Decks", torneios:"Torneios", sobre:"Sobre a Liga"};
+const TAB_TITLES = {statistics:"Estatísticas", jogadores:"Jogadores", decks:"Decks", torneios:"Torneios", sobre:"Sobre a Liga"};
 
 /* ---------- mana ---------- */
 const COLORS = ["W","U","B","R","G"];
@@ -523,6 +533,14 @@ function manaHTML(cost){
   const out = []; String(cost).replace(/\{([^}]+)\}/g, (_, s) => { out.push(pipHTML(s)); });
   return out.length ? `<span class="mana">${out.join("")}</span>` : "";
 }
+function corConhecida(cmdInfo, cmds){
+  // só há evidência de cor quando cada comandante tem custo de mana registrado
+  const info = cmdInfo || [];
+  if (!info.length) return false;
+  const tem = c => c && String(c.mana_cost || "").trim() !== "";
+  if (cmds && cmds.length) return cmds.every(n => tem(info.find(i => i.nome === n)));
+  return info.every(tem);
+}
 function colorsOf(cmdInfo){
   const set = new Set();
   (cmdInfo || []).forEach(c => String(c.mana_cost || "").replace(/\{([^}]+)\}/g, (_, s) => {
@@ -542,14 +560,21 @@ function smallUrl(u){
   const m = u.match(/cards\.scryfall\.io\/(?:small|normal|large|png|border_crop|art_crop)\/(front|back)\/(.+?)\.(?:jpg|png)/);
   return m ? `https://cards.scryfall.io/small/${m[1]}/${m[2]}.jpg` : u;
 }
-function imgTag(src, fallback, cls, alt){
-  return `<img ${cls ? `class="${cls}"` : ""} src="${esc(src)}" alt="${esc(alt || "")}" loading="lazy" decoding="async" data-fb="${esc(fallback || "")}" onerror="imgErr(this)">`;
+function imgTag(src, fallback, cls, alt, name){
+  return `<img ${cls ? `class="${cls}"` : ""} src="${esc(src)}" alt="${esc(alt || "")}" loading="lazy" decoding="async" data-fb="${esc(fallback || "")}" data-name="${esc(name || alt || "")}" onerror="imgErr(this)">`;
 }
-function imgErr(el){ const fb = el.dataset.fb; if (fb && el.src !== fb){ el.src = fb; el.dataset.fb = ""; } else { el.removeAttribute("src"); el.onerror = null; } }
+function imgErr(el){
+  const fb = el.dataset.fb;
+  if (fb && el.src !== fb){ el.src = fb; el.dataset.fb = ""; return; }
+  el.onerror = null;
+  const ph = document.createElement("span"); ph.className = ((el.className || "") + " imgph").trim();
+  ph.textContent = initials(el.dataset.name || ""); ph.setAttribute("role", "img"); ph.setAttribute("aria-label", el.dataset.name || "imagem indisponível");
+  el.replaceWith(ph);
+}
 function hue(s){ let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
 function initials(s){ const p = String(s).replace(/\*/g, "").trim().split(/\s+/); return ((p[0] || "?")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); }
 function avatar(name, url, cls){
-  const bg = `background:hsl(${hue(name)} 45% 32%)`;
+  const bg = `background:color-mix(in srgb, var(--gold) ${18 + hue(name) % 5 * 5}%, var(--surface2))`;
   const img = url ? `<img src="${esc(url)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : "";
   return `<span class="av ${cls || ""}" style="${bg}">${esc(initials(name))}${img}</span>`;
 }
@@ -608,7 +633,7 @@ function prepCatalogo(resumo){
     return {
       nome: d.nome, cmds, set: d.set_nome || "", data: d.data_lancamento || "",
       pts: d.pontuacao_rank == null ? null : Number(d.pontuacao_rank),
-      total: d.total_cartas || 0, cores: colorsOf(info),
+      total: d.total_cartas || 0, corOk: corConhecida(info, cmds), cores: corConhecida(info, cmds) ? colorsOf(info) : [],
       art: artUrl(primary.imagem_url), img: primary.imagem_url || "",
       info,
       hay: norm([d.nome, cmds.join(" "), d.set_nome].join(" "))
@@ -754,9 +779,9 @@ function renderStatsFilters(){
 }
 function rankAvatar(nome, tipo){
   if (tipo === "Competidor"){ const j = state.jogByKey[nome]; return avatar(nome, j && j.foto_url, ""); }
-  if (tipo === "Deck"){ const d = state.deckByName[nome]; return d && d.art ? `<img class="av sq" src="${esc(d.art)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">` : avatar(nome, "", "sq"); }
+  if (tipo === "Deck"){ const d = state.deckByName[nome]; return d && d.art ? `<img class="av sq" src="${esc(d.art)}" alt="" loading="lazy" decoding="async" data-name="${esc(nome)}" onerror="imgErr(this)">` : avatar(nome, "", "sq"); }
   const art = state.cmdArt[nome.split(" + ")[0].trim()];
-  return art ? `<img class="av sq" src="${esc(art)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">` : avatar(nome, "", "sq");
+  return art ? `<img class="av sq" src="${esc(art)}" alt="" loading="lazy" decoding="async" data-name="${esc(nome)}" onerror="imgErr(this)">` : avatar(nome, "", "sq");
 }
 function renderStats(){
   const body = $("#sBody");
@@ -777,6 +802,7 @@ function renderStats(){
     const dn = chartDonut(state.partidas, s);
     if (dn) html += `<div class="cbox"><h4>Partidas por modo${s.local !== "TODOS" ? " · " + esc(s.local) : ""}</h4>${dn}</div>`;
   }
+  if (filtrarPartidas(state.partidas, s).some(p => (p.detalhes || []).some(i => String(i.Jogador || "").includes("*")))) html += `<p class="starnote">* Convidado não cadastrado na liga.</p>`;
   html += `<div class="sect">Ranking · ${esc(s.tipo)} · ${esc(s.metrica)}</div>`;
   if (!R.rows.length){ html += `<div class="msg"><b>Nenhuma partida encontrada</b>Tente outros filtros.</div>`; }
   else {
@@ -799,14 +825,15 @@ function renderStats(){
   html += `<div class="sect">Histórico de partidas</div>`;
   if (!hist.length) html += `<div class="msg"><b>Sem partidas com estes filtros</b></div>`;
   else {
+    const seq = {}; state.partidas.slice().sort((a, b) => a.id - b.id).forEach((p, i) => { seq[p.id] = i + 1; });
     html += `<div class="hist">` + hist.slice(0, s.histN).map(p => {
       const det = p.detalhes || [];
       const venc = det.filter(i => i.Vencedor).map(i => i.Jogador);
-      return `<details class="match"><summary><div class="l1"><span class="id">Partida #${p.id}</span><span class="tag">${esc(p.modo)}</span><span class="tag">${esc(p.local)}</span></div>
+      return `<details class="match"><summary><div class="l1"><span class="id">Partida #${seq[p.id]}</span><span class="tag">${esc(p.modo)}</span><span class="tag">${esc(p.local)}</span></div>
         <div class="win">🏆 ${esc(venc.join(", ") || "—")}</div></summary>
         <div class="tblwrap"><table class="tbl"><thead><tr><th>Jogador</th><th>Deck</th><th class="n">Pts</th></tr></thead><tbody>` +
         det.map(i => `<tr class="${i.Vencedor ? "w" : ""}"><td>${esc(i.Jogador)}</td><td>${esc(i.Deck)}</td><td class="n">${esc(i.Pontos ?? 0)}</td></tr>`).join("") +
-        `</tbody></table></div></details>`;
+        `</tbody></table></div><div class="intid">registro interno #${p.id}</div></details>`;
     }).join("") + `</div>`;
     if (hist.length > s.histN) html += `<button class="morebtn" id="histMore">Mostrar mais partidas (${hist.length - s.histN})</button>`;
   }
@@ -839,7 +866,7 @@ function renderPlayers(){
   const nDecks = {}; state.decksJog.forEach(d => { nDecks[d.jogador_nome] = (nDecks[d.jogador_nome] || 0) + 1; });
   const list = state.jog.filter(j => !q || norm(j.nome + " " + (j.apelido || "")).includes(q));
   if (!list.length){ body.innerHTML = `<div class="msg"><b>Nenhum jogador encontrado</b></div>`; return; }
-  body.innerHTML = `<div class="count">${list.length} jogador(es)</div><div class="pgrid">` + list.map(j => {
+  body.innerHTML = `<div class="count">${list.length} jogador${list.length === 1 ? "" : "es"}</div><div class="pgrid">` + list.map(j => {
     const n = nDecks[j.nome] || 0;
     return `<button class="pcard" data-jog="${esc(j.nome)}">${avatar(displayName(j), j.foto_url, "")}<b>${esc(displayName(j))}</b><small>${n} deck${n === 1 ? "" : "s"}</small></button>`;
   }).join("") + `</div>`;
@@ -856,9 +883,12 @@ function openPlayerSheet(key){
   const decks = state.decksJog.filter(d => d.jogador_nome === j.nome);
   const rows = decks.map(d => {
     const cat = state.deckByName[d.nome_deck];
-    const cmds = [d.comandante_primario && "Primário: " + d.comandante_primario, d.comandante_secundario && "Secundário: " + d.comandante_secundario, d.comandante_adicional && "Adicional: " + d.comandante_adicional].filter(Boolean).join(" · ");
+    const vistos = new Set();
+    const cmds = [["Primário", d.comandante_primario], ["Secundário", d.comandante_secundario], ["Adicional", d.comandante_adicional]]
+      .filter(([, v]) => { const k = norm(v || ""); if (!k || vistos.has(k)) return false; vistos.add(k); return true; })
+      .map(([l, v]) => l + ": " + v).join(" · ");
     const pts = cat ? cat.pts : null;
-    return `<button class="drow" data-deck="${esc(d.nome_deck)}">${cat && cat.art ? imgTag(cat.art, cat.img, "", "") : `<span class="ph"></span>`}
+    return `<button class="drow" data-deck="${esc(d.nome_deck)}">${cat && cat.art ? imgTag(cat.art, cat.img, "", "", d.nome_deck) : `<span class="ph"></span>`}
       <span><b>${esc(d.nome_deck)}</b><small>${esc(cmds)}</small></span>
       <span class="sc" style="color:${scoreColor(pts)}">${pts != null ? Math.round(pts) : ""}</span></button>`;
   }).join("");
@@ -882,7 +912,7 @@ function applyFilters(){
     if (state.avail === "taken" && !chosen[d.nome]) return false;
     if (state.colors.size){
       for (const c of state.colors){
-        if (c === "C"){ if (d.cores.length) return false; }
+        if (c === "C"){ if (!d.corOk || d.cores.length) return false; }
         else if (!d.cores.includes(c)) return false;
       }
     }
@@ -904,9 +934,9 @@ function cardHTML(d){
   const rank = state.rankByName[d.nome];
   const taken = state.chosenMap[d.nome];
   const cmd = d.cmds.join(" · ");
-  const pips = (d.cores.length ? d.cores : ["C"]).map(c => pipHTML(c)).join("");
+  const pips = d.corOk ? (d.cores.length ? d.cores : ["C"]).map(c => pipHTML(c)).join("") : `<span class="cor-tbc">cor a confirmar</span>`;
   return `<button class="card" data-deck="${esc(d.nome)}" aria-label="${esc(d.nome)}">
-    ${d.art ? imgTag(d.art, d.img, "art", "") : `<span class="art"></span>`}
+    ${d.art ? imgTag(d.art, d.img, "art", "", d.nome) : `<span class="art"></span>`}
     <span class="shade"></span>
     ${rank ? `<span class="rank">#${rank}</span>` : ""}
     ${taken ? `<span class="taken">ESCOLHIDO</span>` : ""}
@@ -914,7 +944,7 @@ function cardHTML(d){
       <h3>${esc(d.nome)}</h3>
       <span class="cmd">${esc(cmd)}</span>
       <span class="pips">${pips}</span>
-      <span class="score">${d.pts != null ? `<b style="color:${scoreColor(d.pts)}">${Math.round(d.pts)}</b><span>pontos</span>` : `<span>sem nota</span>`}</span>
+      <span class="score">${d.pts != null ? `<b style="color:${scoreColor(d.pts)}">${Math.round(d.pts)}</b><span>nota</span>` : `<span>sem nota</span>`}</span>
     </span>
   </button>`;
 }
@@ -924,7 +954,7 @@ function renderRails(show){
   const top = [...state.decks].filter(d => d.pts != null).sort((a, b) => b.pts - a.pts).slice(0, 10);
   const recent = [...state.decks].sort((a, b) => String(b.data).localeCompare(String(a.data))).slice(0, 10);
   const rail = (title, arr) => arr.length ? `<div class="sect">${title}</div><div class="rail">${arr.map(cardHTML).join("")}</div>` : "";
-  box.innerHTML = rail("★ Maiores pontuações", top) + rail("Lançamentos recentes", recent) + `<div class="sect">Todos os decks</div>`;
+  box.innerHTML = rail("★ Maiores notas", top) + rail("Lançamentos recentes", recent) + `<div class="sect">Todos os decks</div>`;
 }
 function renderList(){
   if (!state.loaded.catalogo){
@@ -956,6 +986,7 @@ new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && state.sho
 function buildFilterUI(){
   const cc = $("#colorChips");
   cc.innerHTML = [...COLORS, "C"].map(c => `<button class="chip pipchip ${state.colors.has(c) ? "on" : ""}" data-c="${c}" aria-label="${COLOR_NAME[c]}" aria-pressed="${state.colors.has(c)}">${pipHTML(c)}</button>`).join("");
+  $("#colorHint").hidden = !state.decks.some(d => !d.corOk);
   const sel = $("#setSel");
   sel.innerHTML = `<option value="">Todas</option>` + state.sets.map(s => `<option ${s === state.set ? "selected" : ""} value="${esc(s)}">${esc(s)}</option>`).join("");
   $("#sort").value = state.sort;
@@ -1050,6 +1081,7 @@ function renderTorneioDetail(t, conf){
   let html = `<div style="padding:18px 16px 0"><span class="st ${esc(t.status)}">${esc(STATUS_PT[t.status] || t.status)}</span>
     <h1 style="font-family:var(--serif);font-size:26px;margin:8px 0 4px">${esc(t.nome)}</h1>
     <div style="color:var(--muted)">${esc(t.modo_jogo || "")} · ${t.qtd_classificados} classificados para o mata-mata</div></div>`;
+  if ([...nomes, ...conf.flatMap(c => (c.jogadores || []).map(i => i.jogador))].some(n => String(n || "").includes("*"))) html += `<div class="bcap" style="padding:8px 16px 0">* Convidado não cadastrado na liga.</div>`;
   if (t.status === "FINALIZADO" && mm.length){
     const rf = Math.max(...mm.map(c => c.rodada));
     const fin = mm.find(c => c.rodada === rf);
@@ -1141,7 +1173,7 @@ function route(){
   } else if (!p.deck){ setSheet("#sheetDeck", false); state.curDeck = null; }
 
   const card = p.card == null ? null : Number(p.card);
-  if (p.deck && card != null && state.cardList.length && state.cardList[card]) showViewer(card); else hideViewer();
+  if (p.deck && card != null && state.cardList.length && cardPos(card) >= 0) showViewer(card); else hideViewer();
 
   const anySheet = ["#sheetPlayer", "#sheetTorneio", "#sheetDeck"].some(s => $(s).classList.contains("on"));
   document.body.classList.toggle("lock", anySheet);
@@ -1157,6 +1189,7 @@ function groupCards(cartas){
   out.forEach(([, arr]) => arr.sort((a, b) => ptCollator.compare(a.nome, b.nome)));
   return out;
 }
+function cardPos(raw){ const n = Number(raw); return state.cardList.findIndex(c => c._ris && c._ris.includes(n)); }
 function deckText(nome, cartas){
   return `// ${nome}\n\n` + [...cartas].sort((a, b) => ptCollator.compare(a.nome, b.nome)).map(c => `${c.quantidade || 1} ${c.nome}`).join("\n");
 }
@@ -1167,17 +1200,18 @@ async function openDeckSheet(d){
   const who = (state.chosenMap || chosenMap())[d.nome];
   const rank = state.rankByName[d.nome];
   $("#deckBody").innerHTML = `
-    <div class="dhero">${d.art ? imgTag(d.art, d.img, "", "") : ""}</div>
+    <div class="dhero">${d.art ? imgTag(d.art, d.img, "", "", d.nome) : ""}</div>
     <div class="dhead">
       <h1>${esc(d.nome)}</h1>
       <div class="sub">${esc(d.cmds.join(" · "))}</div>
-      <div class="pips">${(d.cores.length ? d.cores : ["C"]).map(c => pipHTML(c, true)).join("")}</div>
+      <div class="pips">${d.corOk ? (d.cores.length ? d.cores : ["C"]).map(c => pipHTML(c, true)).join("") : `<span class="cor-tbc">cor a confirmar</span>`}</div>
     </div>
     <div class="kpis">
-      <div class="kpi"><span>Pontuação</span><b style="color:${scoreColor(d.pts)}">${d.pts != null ? Math.round(d.pts) : "—"}</b></div>
+      <div class="kpi"><span>Nota da Liga</span><b style="color:${scoreColor(d.pts)}">${d.pts != null ? Math.round(d.pts) : "—"}</b></div>
       <div class="kpi"><span>Posição</span><b>${rank ? "#" + rank : "—"}</b></div>
       <div class="kpi"><span>Média liga</span><b>${state.avg != null ? Math.round(state.avg) : "—"}</b></div>
     </div>
+    <p class="notainfo">Nota da Liga: avaliação interna da lista do deck (base de mana, ramp, draw, interações e sinergia). Em revisão.</p>
     <div class="who">${who ? "Escolhido por: " + who.map(w => `<button data-jog="${esc(w.key)}">${esc(w.nome)}</button>`).join(", ") : "Deck livre: ainda ninguém escolheu."}</div>
     <div class="loadbox" id="dLoad">Carregando lista de cartas…</div>`;
   $("#deckBody").querySelectorAll(".who [data-jog]").forEach(b => b.onclick = () => nav({jogador: b.dataset.jog, deck: null, card: null}));
@@ -1197,23 +1231,28 @@ async function openDeckSheet(d){
   }
 }
 function renderDeckDetail(d, cartas, body){
-  const groups = groupCards(cartas);
+  // une entradas com o mesmo nome (ex.: terrenos básicos) só na exibição; o dado original não é alterado.
+  // O número usado no link (card=) continua sendo o índice da lista original, então links antigos seguem valendo.
+  const rawGroups = groupCards(cartas); const rawIdx = new Map(); rawGroups.forEach(([, arr]) => arr.forEach(c => rawIdx.set(c, rawIdx.size)));
+  const byName = new Map();
+  rawGroups.forEach(([, arr]) => arr.forEach(c => { const r = rawIdx.get(c), m = byName.get(c.nome);
+    if (m){ m.quantidade += (c.quantidade || 1); m._ris.push(r); } else byName.set(c.nome, Object.assign({}, c, {quantidade: c.quantidade || 1, _ri: r, _ris: [r]})); }));
+  const groups = groupCards([...byName.values()]);
   state.cardList = groups.flatMap(([, arr]) => arr);
-  const idx = new Map(); state.cardList.forEach((c, i) => idx.set(c, i));
   const total = cartas.reduce((a, c) => a + (c.quantidade || 1), 0);
   const listHTML = groups.map(([label, arr]) => {
     const n = arr.reduce((a, c) => a + (c.quantidade || 1), 0);
     return `<div class="blk"><h5>${esc(label)} <span>${n}</span></h5>` + arr.map(c =>
-      `<button class="row" data-i="${idx.get(c)}"><span class="q">${c.quantidade || 1}x</span><span class="n">${esc(c.nome)}</span>${manaHTML(c.mana_cost)}</button>`).join("") + `</div>`;
+      `<button class="row" data-i="${c._ri}"><span class="q">${c.quantidade || 1}x</span><span class="n">${esc(c.nome)}</span>${manaHTML(c.mana_cost)}</button>`).join("") + `</div>`;
   }).join("");
-  const galHTML = `<div class="gal">` + state.cardList.map((c, i) =>
-    `<button data-i="${i}" aria-label="${esc(c.nome)}">${c.imagem_url ? imgTag(smallUrl(c.imagem_url), c.imagem_url, "", c.nome) : ""}${(c.quantidade || 1) > 1 ? `<i>${c.quantidade}x</i>` : ""}</button>`).join("") + `</div>`;
+  const galHTML = `<div class="gal">` + state.cardList.map(c =>
+    `<button data-i="${c._ri}" aria-label="${esc(c.nome)}">${c.imagem_url ? imgTag(smallUrl(c.imagem_url), c.imagem_url, "", c.nome) : ""}${(c.quantidade || 1) > 1 ? `<i>${c.quantidade}x</i>` : ""}</button>`).join("") + `</div>`;
   const load = $("#dLoad"); if (load) load.remove();
   body.insertAdjacentHTML("beforeend", `
     <div class="acts"><button class="btn pri" id="bDl">Baixar lista (.txt)</button><button class="btn" id="bCp">Copiar lista</button></div>
     <div class="seg"><button class="on" data-m="list">Lista · ${total}</button><button data-m="gal">Galeria</button></div>
     <div id="dView">${listHTML}</div>`);
-  const text = deckText(d.nome, cartas);
+  const text = deckText(d.nome, state.cardList);
   $("#bDl").onclick = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], {type: "text/plain;charset=utf-8"}));
@@ -1231,7 +1270,7 @@ function renderDeckDetail(d, cartas, body){
     $("#dView").innerHTML = b.dataset.m === "gal" ? galHTML : listHTML;
   });
   $("#dView").onclick = e => { const b = e.target.closest("[data-i]"); if (b) nav({card: b.dataset.i}); };
-  const {card} = readParams(); if (card != null && state.cardList[Number(card)]) showViewer(Number(card));
+  const {card} = readParams(); if (card != null && cardPos(card) >= 0) showViewer(card);
 }
 document.addEventListener("click", e => {
   const c = e.target.closest("#tab-decks [data-deck], #tab-statistics [data-deck]"); if (c) nav({deck: c.dataset.deck});
@@ -1239,8 +1278,8 @@ document.addEventListener("click", e => {
 });
 
 /* ---------- visualizador ---------- */
-function showViewer(i){
-  const c = state.cardList[i]; if (!c) return;
+function showViewer(raw){
+  const i = cardPos(raw), c = state.cardList[i]; if (!c) return;
   const v = $("#viewer"); v.classList.add("on"); v.scrollTop = 0; state.vi = i;
   $("#vName").textContent = c.nome;
   const img = $("#vImg"); img.src = c.imagem_url || ""; img.alt = c.nome;
@@ -1252,7 +1291,7 @@ function showViewer(i){
   [i - 1, i + 1].forEach(j => { const n = state.cardList[j]; if (n && n.imagem_url){ const p = new Image(); p.src = n.imagem_url; } });
 }
 function hideViewer(){ $("#viewer").classList.remove("on"); }
-function stepCard(d){ const j = state.vi + d; if (j < 0 || j >= state.cardList.length) return; nav({card: j}, {replace: true}); }
+function stepCard(d){ const j = state.vi + d; if (j < 0 || j >= state.cardList.length) return; nav({card: state.cardList[j]._ri}, {replace: true}); }
 $("#vPrev").onclick = () => stepCard(-1); $("#vNext").onclick = () => stepCard(1);
 $("#vClose").onclick = () => closeLayer(["card"]);
 let tx = null;
