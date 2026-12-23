@@ -30,7 +30,7 @@
   --mint:#3ddc97; --mint-rgb:61,220,151;
   --acc-rgb:201,162,39; --bg-rgb:7,19,15; --deep-rgb:4,12,9; --deep:#020a07; --glow-rgb:30,160,110;
   --hero1:#12382a; --hero2:#0b2219; --hero3:#16301f;
-  --good:#00cc66; --bad:#ff4444;
+  --good:#00cc66; --bad:#ff4444; --bad-soft:#e3857c;
   --radius:16px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
   --serif:'Cinzel',Georgia,'Times New Roman',serif;
   --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
@@ -205,6 +205,18 @@ select{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);ba
 .cor-tbc{display:inline-block;padding:2px 9px;border:1px dashed var(--muted);border-radius:99px;color:var(--sub);font-size:11px;font-weight:600;letter-spacing:.02em}
 .dhead .cor-tbc{font-size:12px;padding:4px 12px}
 .notainfo{margin:8px 16px 0;color:var(--muted);font-size:12px;line-height:1.45}
+.ncomp{margin:12px 16px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.ncomp h4{margin:0;padding:10px 14px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line)}
+.nrow{padding:10px 14px;border-bottom:1px solid var(--line)}
+.nrow:last-child{border-bottom:0}
+.nrow .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
+.nrow .t b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.nrow small{display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.nrow.tot{background:rgba(var(--acc-rgb),.08)}
+.neu{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 7px;border-radius:99px;border:1px dashed var(--muted);color:var(--sub);margin-left:6px;white-space:nowrap}
+.nbadges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 16px 0}
+.nbdg{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid rgba(var(--acc-rgb),.35);background:rgba(var(--acc-rgb),.1);color:var(--gold2)}
+.nbdg.edh{border-style:dashed;background:none;color:var(--sub)}
 .fhint{display:block;margin-top:6px;color:var(--muted);font-size:12px}
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .fcard:empty{display:none}
@@ -455,7 +467,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 14px calc(100px + var(--safe-b))
 
   <!-- ===================== DECKS ===================== -->
   <section class="tab" id="tab-decks">
-    <div class="hero"><div class="kick">Catálogo</div><h1>Decks Precon</h1><p>Todos os precons da liga com a Nota da Liga (avaliação interna da lista, em revisão), comandantes e lista completa de cartas.</p></div>
+    <div class="hero"><div class="kick">Catálogo</div><h1>Decks Precon</h1><p>Todos os precons da liga com a Nota da Liga v2 (0 a 100), comandantes e lista completa de cartas.</p></div>
     <div class="search" id="searchBox">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Deck ou comandante…" aria-label="Buscar deck, comandante ou coleção">
@@ -473,6 +485,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 14px calc(100px + var(--safe-b))
             <option value="az">Alfabético (A–Z)</option>
             <option value="za">Alfabético (Z–A)</option>
           </select></div>
+        <div class="fl"><span class="lbl">Temporada do D da nota (pode marcar mais de uma)</span><div class="chips" id="dTempChips"></div><small class="fhint" id="dTempHint"></small></div>
         <div class="fl"><span class="lbl">Cores do comandante</span><div class="chips" id="colorChips"></div><small class="fhint" id="colorHint" hidden>Decks com “cor a confirmar” ficam fora dos filtros de cor.</small></div>
         <div class="fl"><label for="setSel">Coleção</label><select id="setSel"><option value="">Todas</option></select></div>
         <div class="fl"><span class="lbl">Disponibilidade</span>
@@ -517,6 +530,13 @@ footer{max-width:1100px;margin:0 auto;padding:0 14px calc(100px + var(--safe-b))
         <dt>Arch Enemy</dt><dd>Um jogador contra três.</dd>
         <dt>Pentagrama</dt><dd>Individual, com alvos específicos, para 5 jogadores.</dd>
       </dl>
+    </article>
+    <article class="prose gloss" id="notaMetodo" tabindex="-1">
+      <h2>Como a Nota da Liga é calculada</h2>
+      <p>A nota vai de 0 a 100 e soma quatro partes: <b>A</b>, qualidade da lista (40 pontos: sinergia, engrenagem, interação, coesão e consistência, avaliadas pela leitura das cartas e por uma simulação de 5.000 mãos); <b>B</b>, desempenho externo (30 pontos: Playgroup.gg 20 e CommanderTestLabor 10); <b>C</b>, qualidade das cartas na comunidade (20 pontos; hoje vale um neutro declarado de 10 para todos os decks); e <b>D</b>, desempenho na liga (10 pontos).</p>
+      <p>O <b>D</b> é calculado na hora, a partir das partidas das temporadas selecionadas (por padrão, a temporada atual): deck que não jogou no recorte fica com 5,0 e deck que jogou sem vencer não passa de 5,0. Troque as temporadas nos filtros da aba Decks ou da aba Estatísticas.</p>
+      <p>Quando falta dado em uma fonte externa, usamos um valor <b>neutro declarado</b>, sem reescalar a nota, e a marca “neutro” aparece no componente: neutro não é zero e não é dado medido. O selo “fontes n/3” diz quantas das três fontes externas (Playgroup, CommanderTestLabor e EDHREC) têm dados do deck. A popularidade no EDHREC é só um selo e não entra na nota. Dados externos coletados em 22/12/2026.</p>
+      <p>As notas aparecem com uma casa decimal, sobre 100, sem reescala. A cor é relativa à média da liga: dourado a partir de 6 pontos acima da média, verde de 1 a 6 acima, branco no miolo e vermelho suave a mais de 5 abaixo.</p>
     </article>
   </section>
 
@@ -679,7 +699,7 @@ const state = {
   decks: [], deckByName: {}, cmdArt: {}, avg: null, rankByName: {}, sets: [],
   jog: [], jogByKey: {}, jogCanon: Object.create(null), perfilCtx: null, perfilView: "total", decksJog: [], chosen: {}, partidas: [], torneios: [], tpart: [], tconf: {},
   loaded: {}, errors: {},
-  q: "", sort: "pts_desc", colors: new Set(), set: "", avail: "",
+  notaRows: [], q: "", sort: "pts_desc", colors: new Set(), set: "", avail: "",
   shown: 0, filtered: [],
   detail: {}, cardList: [], curDeck: null, curPlayer: null, curTorneio: null, vi: 0,
   s: {local: "TODOS", modo: "TODOS", tipo: "Competidor", metrica: "Pontuação", all: false, histN: 12, temps: null},
@@ -727,7 +747,7 @@ function prepCatalogo(resumo){
     const primary = info.find(i => i.nome === cmds[0]) || info[0] || {};
     return {
       nome: d.nome, cmds, set: d.set_nome || "", data: d.data_lancamento || "",
-      pts: d.pontuacao_rank == null ? null : Number(d.pontuacao_rank),
+      pts: null,   // Nota v2: preenchida por applyNotas()
       total: d.total_cartas || 0, corOk: corConhecida(info, cmds), cores: corConhecida(info, cmds) ? colorsOf(info) : [],
       art: artUrl(primary.imagem_url), img: primary.imagem_url || "",
       info,
@@ -736,9 +756,7 @@ function prepCatalogo(resumo){
   });
   state.decks = decks; state.deckByName = {}; state.cmdArt = {}; state.rankByName = {};
   decks.forEach(d => { state.deckByName[d.nome] = d; d.info.forEach(i => { if (i.nome && !state.cmdArt[i.nome]) state.cmdArt[i.nome] = artUrl(i.imagem_url); }); });
-  const withPts = decks.filter(d => d.pts != null);
-  state.avg = withPts.length ? withPts.reduce((a, d) => a + d.pts, 0) / withPts.length : null;
-  [...withPts].sort((a, b) => b.pts - a.pts).forEach((d, i) => { state.rankByName[d.nome] = i + 1; });
+  applyNotas();
   state.sets = [...new Set(decks.map(d => d.set).filter(Boolean))].sort(ptCollator.compare);
 }
 function prepJogadores(rows){
@@ -763,11 +781,69 @@ function chosenMap(){
   state.decksJog.forEach(e => { const j = state.jogByKey[e.jogador_nome]; (m[e.nome_deck] = m[e.nome_deck] || []).push({key: j ? j.nome : e.jogador_nome, nome: j ? displayName(j) : e.jogador_nome}); });
   return m;
 }
+/* ---------- NOTA v2: D calculado na leitura, a partir das partidas das temporadas selecionadas ---------- */
+const fmt1 = x => (Math.round(x * 10) / 10).toFixed(1).replace(".", ",");
+/*D-BEGIN*/
+const D_K = 6;   // amortecimento
+function calcD(games){   // games: [mesa, colocação, venceu]
+  const g = games.filter(x => x[0] >= 2); const n = g.length;
+  if (!n) return {n: 0, wins: 0, D: 5};
+  const wins = g.reduce((a, x) => a + (x[2] ? 1 : 0), 0);
+  const p0 = g.reduce((a, x) => a + 1 / x[0], 0) / n;
+  const uso = 1.5 + 1.5 * Math.min(1, Math.log(1 + n) / Math.log(7));
+  const V = Math.min(1, ((wins + D_K * p0) / (n + D_K)) / (2 * p0));
+  const P = (g.reduce((a, x) => a + (x[0] - x[1]) / (x[0] - 1), 0) + D_K * 0.5) / (n + D_K);
+  const raw = uso + 7 * (0.5 * V + 0.5 * P);
+  return {n, wins, D: wins > 0 ? raw : Math.min(raw, 5)};
+}
+const DUPLAS = ["2X2", "DRAGÃO DE DUAS CABEÇAS"];   // nestes modos o app grava as duplas em pares consecutivos
+function jogosDaPartida(det, modo){
+  const pts = det.map(it => { const v = it.Pontos == null || it.Pontos === "" ? NaN : Number(it.Pontos); return Number.isFinite(v) ? v : -Infinity; });
+  const dupla = DUPLAS.includes(modo);
+  const mesa = dupla ? Math.floor(det.length / 2) : det.length;
+  return det.map((it, i) => {
+    const rk = 1 + pts.filter(x => x > pts[i]).length;
+    return [it.Deck || "", mesa, dupla ? Math.floor((rk + 1) / 2) : rk, it.Vencedor === true || it.Vencedor === "true"];
+  });
+}
+function deckDoTexto(txt){
+  const t = norm(txt);
+  if (!state.ordNomes || state.ordNomes.n !== state.decks.length) state.ordNomes = {n: state.decks.length, l: state.decks.map(d => [norm(d.nome), d.nome]).sort((a, b) => b[0].length - a[0].length)};
+  for (const [k, nome] of state.ordNomes.l) if (t === k || t.startsWith(k + " (")) return nome;
+  return null;
+}
+function jogosPorDeck(partidas, ts){   // ts = Set de temporadas ou null (todas)
+  const out = {};
+  partidas.forEach(p => {
+    if (ts && !ts.has(tempDe(p))) return;
+    jogosDaPartida(p.detalhes || [], modoDe(p)).forEach(([txt, mesa, col, w]) => {
+      const nome = deckDoTexto(txt); if (nome) (out[nome] = out[nome] || []).push([mesa, col, w]);
+    });
+  });
+  return out;
+}
+/*D-END*/
+function applyNotas(){
+  const by = {}; (state.notaRows || []).forEach(r => { by[r.nome] = r; });
+  const G = jogosPorDeck(state.partidas || [], tempsAtivas(state.s));
+  state.decks.forEach(d => {
+    const r = by[d.nome]; if (!r){ d.pts = null; d.nota = null; return; }
+    const x = calcD(G[d.nome] || []), A = Number(r.a_total), B = Number(r.b_total), C = Number(r.c_total);
+    d.nota = {r, A, B, C, D: x.D, dn: x.n, dw: x.wins}; d.pts = A + B + C + x.D;
+  });
+  const com = state.decks.filter(d => d.pts != null);
+  state.avg = com.length ? com.reduce((a, d) => a + d.pts, 0) / com.length : null;
+  state.rankByName = {}; state.nNotas = com.length;
+  const ord = [...com].sort((a, b) => Math.round(b.pts * 10) - Math.round(a.pts * 10) || ptCollator.compare(a.nome, b.nome));
+  ord.forEach((d, i) => { state.rankByName[d.nome] = i && Math.round(d.pts * 10) === Math.round(ord[i - 1].pts * 10) ? state.rankByName[ord[i - 1].nome] : i + 1; });   // posição pela nota exibida; empate de nota exibida = mesma posição
+}
+// faixas em relação à média da liga: dourado ≥ +6; verde ≥ +1; vermelho suave < −5; o resto fica neutro
 function scoreColor(p){
   if (p == null || state.avg == null) return "var(--muted)";
-  if (Math.abs(p - state.avg) < 0.01) return "#ffffff";
-  return p > state.avg ? "var(--good)" : "var(--bad)";
+  const x = p - state.avg;
+  return x >= 6 ? "var(--gold2)" : x >= 1 ? "var(--good)" : x < -5 ? "var(--bad-soft)" : "#ffffff";
 }
+function faixaTexto(p){ const x = p - state.avg; return x >= 6 ? "destaque (6 ou mais acima da média)" : x >= 1 ? "acima da média" : x < -5 ? "abaixo (mais de 5 pontos sob a média)" : "no miolo da liga"; }
 
 /* ---------- STATISTICS ---------- */
 // cinco modos distintos; nenhum rótulo é aceito como sinônimo de outro
@@ -980,10 +1056,10 @@ function renderStats(){
 }
 $("#sFilters").addEventListener("click", e => {
   if (e.target.closest("[data-glos]")){ nav({tab: "sobre", jogador: null, torneio: null, deck: null, card: null}); requestAnimationFrame(() => $("#glossario").scrollIntoView({block: "start"})); return; }
-  if (e.target.closest("[data-limpar-temp]")){ state.s.temps = null; state.s.all = false; state.s.histN = 12; renderStats(); return; }
+  if (e.target.closest("[data-limpar-temp]")){ state.s.temps = null; state.s.all = false; state.s.histN = 12; applyNotas(); renderStats(); if (state.loaded.catalogo){ buildFilterUI(); renderList(); } return; }
   const b = e.target.closest(".chip"); if (!b) return;
   const g = b.parentElement.dataset.g;
-  if (g === "temp"){ tempAlterna(b.dataset.v); state.s.all = false; state.s.histN = 12; renderStats(); return; }
+  if (g === "temp"){ tempAlterna(b.dataset.v); state.s.all = false; state.s.histN = 12; applyNotas(); renderStats(); if (state.loaded.catalogo){ buildFilterUI(); renderList(); } return; }
   state.s[g] = b.dataset.v; state.s.all = false; state.s.histN = 12; renderStats();
 });
 $("#sBody").addEventListener("click", e => {
@@ -1032,7 +1108,7 @@ function openPlayerSheet(key){
     const pts = cat ? cat.pts : null;
     return `<button class="drow" data-deck="${esc(d.nome_deck)}">${cat && cat.art ? imgTag(cat.art, cat.img, "", "", d.nome_deck) : phTag("", d.nome_deck)}
       <span><b>${esc(d.nome_deck)}</b><small>${esc(cmds)}</small></span>
-      <span class="sc" style="color:${scoreColor(pts)}">${pts != null ? Math.round(pts) : ""}</span></button>`;
+      <span class="sc" style="color:${scoreColor(pts)}">${pts != null ? fmt1(pts) : ""}</span></button>`;
   }).join("");
   $("#playerBody").innerHTML = `
     <div class="pinfo">${avatar(displayName(j), j.foto_url, "big")}<div><h1>${esc(displayName(j))}</h1>
@@ -1112,7 +1188,7 @@ function cardHTML(d){
       <h3>${esc(d.nome)}</h3>
       <span class="cmd">${esc(cmd)}</span>
       <span class="pips">${pips}</span>
-      <span class="score">${d.pts != null ? `<b style="color:${scoreColor(d.pts)}">${Math.round(d.pts)}</b><span>nota</span>` : `<span>sem nota</span>`}</span>
+      <span class="score">${d.pts != null ? `<b style="color:${scoreColor(d.pts)}">${fmt1(d.pts)}</b><span>nota</span>` : `<span>${state.errors.nota ? "nota indisponível" : "…"}</span>`}</span>
     </span>
   </button>`;
 }
@@ -1136,7 +1212,7 @@ function renderList(){
   const b = $("#fBadge"); b.hidden = !n; b.textContent = n;
   const plain = !state.q.trim() && !state.colors.size && !state.set && !state.avail;
   renderRails(plain);
-  $("#count").textContent = `${state.filtered.length} de ${state.decks.length} precons no catálogo`;
+  $("#count").textContent = `${state.filtered.length} de ${state.decks.length} precons no catálogo · D da nota: ${tempsAtivas(state.s) ? tempTexto(state.s).replace(/^Temporadas?: /, "") : "todas as temporadas"}`;
   const list = $("#list");
   if (!state.filtered.length){ list.innerHTML = `<div class="msg"><b>Nenhum deck encontrado</b>Tente outra busca ou limpe os filtros.</div>`; return; }
   list.innerHTML = `<div class="grid" id="grid"></div>`;
@@ -1158,6 +1234,9 @@ function buildFilterUI(){
   const sel = $("#setSel");
   sel.innerHTML = `<option value="">Todas</option>` + state.sets.map(s => `<option ${s === state.set ? "selected" : ""} value="${esc(s)}">${esc(s)}</option>`).join("");
   $("#sort").value = state.sort;
+  const ts = tempsAtivas(state.s);
+  $("#dTempChips").innerHTML = [["ALL", "Todas"], ...tempLista().map(t => [t, t])].map(([v, l]) => { const on = v === "ALL" ? ts === null : !!ts && ts.has(v); return `<button class="chip ${on ? "on" : ""}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`; }).join("");
+  $("#dTempHint").textContent = "Vale também para a aba Estatísticas. Sem marcar nenhuma, vale a temporada atual.";
   $$("#availChips .chip").forEach(b => b.classList.toggle("on", b.dataset.v === state.avail));
 }
 $("#colorChips").addEventListener("click", e => {
@@ -1167,6 +1246,7 @@ $("#colorChips").addEventListener("click", e => {
   if (c !== "C") state.colors.delete("C");
   buildFilterUI(); renderList();
 });
+$("#dTempChips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; tempAlterna(b.dataset.v); state.s.all = false; state.s.histN = 12; applyNotas(); buildFilterUI(); renderList(); if (state.loaded.partidas) renderStats(); });
 $("#availChips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; state.avail = b.dataset.v; buildFilterUI(); renderList(); });
 $("#sort").onchange = e => { state.sort = e.target.value; renderList(); };
 $("#setSel").onchange = e => { state.set = e.target.value; renderList(); };
@@ -1375,11 +1455,11 @@ async function openDeckSheet(d){
       <div class="pips">${d.corOk ? (d.cores.length ? d.cores : ["C"]).map(c => pipHTML(c, true)).join("") : `<span class="cor-tbc">cor a confirmar</span>`}</div>
     </div>
     <div class="kpis">
-      <div class="kpi"><span>Nota da Liga</span><b style="color:${scoreColor(d.pts)}">${d.pts != null ? Math.round(d.pts) : "—"}</b></div>
+      <div class="kpi"><span>Nota da Liga</span><b style="color:${scoreColor(d.pts)}">${d.pts != null ? fmt1(d.pts) : "—"}</b></div>
       <div class="kpi"><span>Posição</span><b>${rank ? "#" + rank : "—"}</b></div>
-      <div class="kpi"><span>Média liga</span><b>${state.avg != null ? Math.round(state.avg) : "—"}</b></div>
+      <div class="kpi"><span>Média liga</span><b>${state.avg != null ? fmt1(state.avg) : "—"}</b></div>
     </div>
-    <p class="notainfo">Nota da Liga: avaliação interna da lista do deck (base de mana, ramp, draw, interações e sinergia). Em revisão.</p>
+    ${notaDetalheHTML(d)}
     <div class="who">${who ? "Escolhido por: " + who.map(w => `<button data-jog="${esc(w.key)}">${esc(w.nome)}</button>`).join(", ") : "Deck livre: ainda ninguém escolheu."}</div>
     <div class="loadbox" id="dLoad">Carregando lista de cartas…</div>`;
   $("#deckBody").querySelectorAll(".who [data-jog]").forEach(b => b.onclick = () => { state.perfilCtx = null; nav({jogador: b.dataset.jog, deck: null, card: null}); });
@@ -1397,6 +1477,24 @@ async function openDeckSheet(d){
     $("#dLoad").innerHTML = `Não consegui carregar a lista (${esc(e.message)}).<br><button class="btn pri" style="padding:0 20px;margin-top:10px" id="dRetry">Tentar de novo</button>`;
     $("#dRetry").onclick = () => { state.curDeck = null; openDeckSheet(d); };
   }
+}
+function notaDetalheHTML(d){
+  const n = d.nota;
+  if (!n) return `<p class="notainfo">${state.errors.nota ? "Não consegui carregar a nota desta vez." : "Carregando a nota…"}</p>`;
+  const r = n.r, neu = `<span class="neu">neutro</span>`, f = x => fmt1(Number(x));
+  const rec = tempsAtivas(state.s) ? tempTexto(state.s).toLowerCase() : "todas as temporadas";
+  const dTxt = n.dn === 0 ? `sem partidas no recorte (${rec}): neutro 5,0` : n.dw === 0 ? `${n.dn} partida${n.dn > 1 ? "s" : ""} sem vitória (${rec}): limitado a 5,0` : `${n.dn} partida${n.dn > 1 ? "s" : ""}, ${n.dw} vitória${n.dw > 1 ? "s" : ""} (${rec})`;
+  const edh = r.edhrec_decks != null ? `<span class="nbdg edh">EDHREC: ${Number(r.edhrec_decks).toLocaleString("pt-BR")} decks · #${r.edhrec_rank} (selo, fora da nota)</span>` : "";
+  return `<div class="nbadges"><span class="nbdg">fontes ${r.fontes_n}/3</span><span class="nbdg">${esc(faixaTexto(d.pts))}</span>${edh}</div>
+  <div class="ncomp"><h4>Composição da nota</h4>
+    <div class="nrow"><div class="t"><span>A · Qualidade da lista</span><b>${f(n.A)} / 40</b></div><small>Sinergia ${f(r.a_sinergia)}/10 · Engrenagem ${f(r.a_engrenagem)}/10 · Interação ${f(r.a_interacao)}/7 · Coesão ${f(r.a_coesao)}/4 · Consistência ${f(r.a_consistencia)}/9</small></div>
+    <div class="nrow"><div class="t"><span>B · Desempenho externo</span><b>${f(n.B)} / 30</b></div>
+      <small>Playgroup ${f(r.b_playgroup)}/20 ${r.pg_neutro ? neu + " sem dado" : "· " + String(r.pg_win_pct).replace(".", ",") + "% de vitórias em " + r.pg_partidas + " partidas"}<br>CommanderTestLabor ${f(r.b_ctl)}/10 ${r.ctl_neutro ? neu + " sem dado" : "· Elo " + r.ctl_elo + " · " + r.ctl_posicao + "º"}</small></div>
+    <div class="nrow"><div class="t"><span>C · Qualidade das cartas na comunidade</span><b>${f(n.C)} / 20</b></div><small>${r.c_neutro ? neu + " valor neutro declarado, igual para todos os decks" : ""}</small></div>
+    <div class="nrow"><div class="t"><span>D · Desempenho na liga</span><b>${f(n.D)} / 10</b></div><small>${esc(dTxt)}</small></div>
+    <div class="nrow tot"><div class="t"><span>Nota da Liga</span><b>${fmt1(d.pts)} / 100</b></div></div>
+  </div>
+  <p class="notainfo">Cada parte aparece com uma casa decimal, então a soma pode diferir 0,1 da nota por arredondamento. <button class="linkbtn" data-met style="display:inline;padding:0">Como a nota é calculada</button></p>`;
 }
 function renderDeckDetail(d, cartas, body){
   // une entradas com o mesmo nome (ex.: terrenos básicos) só na exibição; o dado original não é alterado.
@@ -1441,6 +1539,7 @@ function renderDeckDetail(d, cartas, body){
   const {card} = readParams(); if (card != null && cardPos(card) >= 0) showViewer(card);
 }
 document.addEventListener("click", e => {
+  if (e.target.closest("[data-met]")){ nav({tab: "sobre", jogador: null, torneio: null, deck: null, card: null}); requestAnimationFrame(() => $("#notaMetodo").scrollIntoView({block: "start"})); return; }
   const c = e.target.closest("#tab-decks [data-deck], #tab-statistics [data-deck]"); if (c) nav({deck: c.dataset.deck});
   const d = e.target.closest("#playerBody [data-deck]"); if (d) { /* tratado no próprio painel */ }
 });
@@ -1478,6 +1577,7 @@ document.addEventListener("keydown", e => {
 
 /* ---------- inicialização ---------- */
 function renderAll(){
+  applyNotas();
   if (state.loaded.catalogo){ buildFilterUI(); }
   renderList(); renderStats(); renderPlayers(); renderTorneios();
   route();
@@ -1488,6 +1588,7 @@ async function boot(){
   }
   const jobs = [
     loadRes("catalogo", "v_catalogo_resumo?select=*", d => { prepCatalogo(d); }),
+    loadRes("nota", "v_nota_liga_v2_publico?select=*", d => { state.notaRows = d || []; }),
     loadRes("jogadores", "v_jogadores_publico?select=*", d => { prepJogadores(d); }),
     loadRes("decksjog", "v_decks_jogadores?select=*", d => { prepEscolhidos(d); }),
     loadRes("partidas", "v_partidas_publico?select=*&order=id.asc", d => { state.partidas = d || []; }),
